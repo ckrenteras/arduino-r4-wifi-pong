@@ -12,6 +12,7 @@ constexpr int COMMAND = 8; // what does this one do?
 constexpr int P1_POT_PIN = A1;
 constexpr int P2_POT_PIN = A2;
 constexpr int START_BTN = 2;
+constexpr int PAUSE_BTN = 3;
 constexpr int AUDIO_PIN = A0;
 
 constexpr int PADDLE_WIDTH = 5;
@@ -44,11 +45,12 @@ enum GameState
 GameState currentState = INIT;
 GameState previousState = INIT; // so we can unpause
 
-unsigned long lastDrawnFrame = 0;
+unsigned long lastDrawnFrame, serveTimer;
 constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
+bool startButtonReleased, pauseButtonReleased = true;
 
 volatile int p1Analog, p2Analog;
-volatile bool isWiFiMode = false;
+volatile bool inWiFiMode = false;
 
 volatile int score1, score2, pointWinner;
 volatile float ballX, ballY, ballXVelocity, ballYVelocity; // top-left of the square ball
@@ -57,6 +59,7 @@ volatile int paddle1Y, paddle2Y;                           // top-left of the pa
 volatile int rallyCount;
 volatile float currentSpeed, currentMaxY;
 
+int win = 11;      // TODO: let user change this
 int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
 // are these reasonable values? test on the display
 constexpr float START_SPEED[3] = {1.5f, 2.5f, 4.0f};
@@ -73,8 +76,9 @@ void setup()
   screen.setRotation(1);        // landscape mode
   screen.fillScreen(ST77XX_BLACK);
   pinMode(START_BTN, INPUT_PULLUP); // active-low!
+  pinMode(PAUSE_BTN, INPUT_PULLUP);
   analogWriteResolution(12);
-  lastDrawnFrame = millis() - FRAME_DELAY; // loop isn't idle for the first 33 millis
+  analogReadResolution(12);
 
   // timer config
   uint8_t timer_type = GPT_TIMER;
@@ -93,30 +97,175 @@ void setup()
   }
 }
 
+// TODO: DRAW THE SCREEN
 void loop()
 {
-  switch (currentState)
+  // gate the game loop to 30 FPS
+  if (millis() - lastDrawnFrame >= FRAME_DELAY)
   {
-  case INIT:
-    resetGame();
-    currentState = MODE_SELECT;
-    break;
-  case MODE_SELECT:
-    break;
-  case WAIT_CONNECT:
-    break;
-  case MENU:
-    break;
-  case SERVE:
-    break;
-  case PLAYING:
-    break;
-  case PAUSED:
-    break;
-  case SCORE:
-    break;
-  case GAME_OVER:
-    break;
+    lastDrawnFrame = millis();
+
+    if (digitalRead(START_BTN) == HIGH)
+    {
+      startButtonReleased = true;
+    }
+    if (digitalRead(PAUSE_BTN) == HIGH)
+    {
+      pauseButtonReleased = true;
+    }
+
+    switch (currentState)
+    {
+    case INIT:
+      resetGame();
+      currentState = MODE_SELECT;
+      break;
+
+    case MODE_SELECT:
+      if (p1Analog < 2000)
+      {
+        inWiFiMode = false;
+        // TODO: draw local selected
+      }
+      else if (p1Analog > 2100)
+      {
+        inWiFiMode = true;
+        // TODO: draw wifi selected
+      }
+
+      if (startButtonReleased && digitalRead(START_BTN) == LOW)
+      {
+        startButtonReleased = false;
+        // no need to debounce, we're leaving this state
+        if (inWiFiMode)
+        {
+          currentState = WAIT_CONNECT;
+        }
+        else
+        {
+          currentState = MENU;
+        }
+      }
+      break;
+
+    case WAIT_CONNECT:
+      // TODO
+      break;
+
+    case MENU:
+      // TODO: let user pick winning score
+      // 1365 = 4095 / 3
+      if (p1Analog < 1365)
+      {
+        speedMode = 0;
+        // TODO: draw slow mode
+      }
+      else if (p1Analog < 2730)
+      {
+        speedMode = 1;
+        // TODO: draw medium mode
+      }
+      else
+      {
+        speedMode = 2;
+        // TODO: draw fast mode
+      }
+
+      if (startButtonReleased && digitalRead(START_BTN) == LOW)
+      {
+        startButtonReleased = false;
+        // no need to debounce, we're leaving this state
+        currentState = SERVE;
+      }
+      break;
+
+    case SERVE:
+      if (serveTimer == 0)
+      {
+        serveTimer = millis();
+        prepServe();
+      }
+
+      if (millis() - serveTimer >= 2000)
+      {
+        serveTimer = 0;
+        currentState = PLAYING;
+      }
+
+      // TODO: draw something (the playing screen i would think)
+      break;
+
+    case PLAYING:
+      // TODO: add some "weight" to the paddle so you can't just put it wherever you want?
+      paddle1Y = map(p1Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
+      if (!inWiFiMode)
+      {
+        paddle2Y = map(p2Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
+      }
+
+      if (pauseButtonReleased && digitalRead(PAUSE_BTN) == LOW)
+      {
+        pauseButtonReleased = false;
+        currentState = PAUSED;
+        break;
+      }
+
+      if (pointWinner != 0)
+      {
+        if (pointWinner == 1)
+        {
+          ++score1;
+        }
+        else
+        {
+          ++score2;
+        }
+
+        pointWinner = 0;
+        currentState = SCORE;
+      }
+
+      // TODO: draw the game screen
+      break;
+
+    case PAUSED:
+      // no need to debounce
+      if (pauseButtonReleased && digitalRead(PAUSE_BTN) == LOW)
+      {
+        pauseButtonReleased = false;
+        currentState = PLAYING;
+      }
+      break;
+
+    case SCORE:
+      if (score1 >= win)
+      {
+        // TODO: display player 1 win
+        currentState = GAME_OVER;
+        break;
+      }
+      else if (score2 >= win)
+      {
+        // TODO: display player 2 win
+        currentState = GAME_OVER;
+        break;
+      }
+      else
+      {
+        currentState = SERVE;
+      }
+      break;
+
+    case GAME_OVER:
+      // don't display anything, use whatever SCORE put on the display
+
+      if (startButtonReleased && digitalRead(START_BTN) == LOW)
+      {
+        startButtonReleased = false;
+        currentState = MENU;
+      }
+      break;
+    }
   }
 }
 
@@ -151,7 +300,7 @@ void prepServe()
 void updatePhysics(timer_callback_args_t *arg)
 {
   p1Analog = analogRead(P1_POT_PIN);
-  if (!isWiFiMode)
+  if (!inWiFiMode)
   {
     p2Analog = analogRead(P2_POT_PIN);
   }
@@ -162,17 +311,10 @@ void updatePhysics(timer_callback_args_t *arg)
     ballY += ballYVelocity;
     checkCollisions();
   }
-  else if (currentState == MODE_SELECT)
-  {
-    // use pot to select wifi or local mode
-  }
-  else if (currentState == MENU)
-  {
-    // use pot to scroll thru the menu
-  } // other states that use the pot
 }
 
 // xDir is -1.0 or 1.0
+// inline so that we eliminate function call overhead
 inline void processPaddleHit(float hitPaddleY, float xDir)
 {
   ++rallyCount;
