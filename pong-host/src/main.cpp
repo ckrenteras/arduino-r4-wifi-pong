@@ -8,7 +8,8 @@
 constexpr int CHIP_SELECT = 10;
 constexpr int RST = 9;
 constexpr int COMMAND = 8; // what does this one do?
-constexpr int POT_PIN = A1;
+constexpr int P1_POT_PIN = A1;
+constexpr int P2_POT_PIN = A2;
 constexpr int START_BTN = 2;
 constexpr int AUDIO_PIN = A0;
 
@@ -41,9 +42,9 @@ bool isWiFiMode = false;
 unsigned long lastDrawnFrame = 0;
 constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
 
-int score1, score2;
-float ballX, ballY, ballXVelocity, ballYVelocity; // center of the ball
-int paddle1Y, paddle2Y;                           // top-left of the paddles
+volatile int score1, score2;
+volatile float ballX, ballY, ballXVelocity, ballYVelocity; // center of the ball
+volatile int paddle1Y, paddle2Y;                           // top-left of the paddles
 
 int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
 // are these reasonable values? test on the display
@@ -112,4 +113,10 @@ void prepServe()
   ballY = 64;
   ballXVelocity = START_SPEED_X[speedMode];
   ballYVelocity = START_SPEED_Y[speedMode];
+}
+
+// triggered arbitrarily often by an ISR; it is fine that this hijacks game loop execution since it takes negligible time to execute
+void updatePhysics()
+{
+  // TODO
 }
