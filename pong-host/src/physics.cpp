@@ -1,0 +1,147 @@
+#include "physics.h"
+
+static constexpr float START_SPEED[3] = {1.5f, 2.5f, 4.0f};
+int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
+
+volatile int p1Analog = 0, p2Analog = 0;
+volatile bool inWiFiMode = false;
+
+volatile int score1 = 0, score2 = 0, pointWinner = 0;
+volatile float ballX = 0.0f, ballY = 0.0f;
+static volatile float ballXVelocity = 0.0f, ballYVelocity = 0.0f;
+volatile int paddle1Y = 0, paddle2Y = 0;
+static volatile int rallyCount = 0;
+static volatile float currentSpeed = 0.0f, currentMaxY = 0.0f;
+
+void resetGame()
+{
+    score1 = 0;
+    score2 = 0;
+    paddle1Y = SCREEN_HEIGHT / 2 - PADDLE_HEIGHT / 2;
+    paddle2Y = SCREEN_HEIGHT / 2 - PADDLE_HEIGHT / 2;
+    prepServe();
+}
+
+void prepServe()
+{
+    // are these the middle of the screen? is (0,0) the top-left corner?
+    ballX = SCREEN_WIDTH / 2 - BALL_SIZE / 2;
+    ballY = SCREEN_HEIGHT / 2 - BALL_SIZE / 2;
+    currentSpeed = START_SPEED[speedMode];
+    currentMaxY = currentSpeed * 0.8f;
+    ballXVelocity = currentSpeed;
+    ballYVelocity = 0.0f;
+    pointWinner = 0;
+    rallyCount = 0;
+}
+
+// xDir is -1.0 or 1.0
+// inline so that we eliminate function call overhead
+static inline void processPaddleHit(float hitPaddleY, float xDir)
+{
+    ++rallyCount;
+    // confirm 7.0 pixels per 5ms is the velocity limit?
+    if (((rallyCount & 0b11) == 0) && currentSpeed < 7.0f)
+    {
+        // good increment?
+        currentSpeed += 0.5f;
+        currentMaxY += 0.4f; // always 4/5ths of currentSpeed
+    }
+
+    // relative hit position ranges from -1 at the top edge to 1 at the bottom edge
+    // must these be floats? is that slow?
+    float paddleCenter = hitPaddleY + PADDLE_HEIGHT / 2.0f;
+    float ballCenter = ballY + BALL_SIZE / 2.0f;
+    float relativeHit = (ballCenter - paddleCenter) / (PADDLE_HEIGHT / 2.0f);
+
+    // clamp for corner cases
+    if (relativeHit > 1.0f)
+    {
+        relativeHit = 1.0f;
+    }
+    if (relativeHit < -1.0f)
+    {
+        relativeHit = -1.0f;
+    }
+
+    // simulate a curved paddle
+    float curvedHit = relativeHit * relativeHit;
+    if (relativeHit < 0.0f)
+    {
+        curvedHit = -curvedHit;
+    }
+
+    float newYVelocity = curvedHit * currentMaxY;
+    if (newYVelocity == 0.0f)
+    {
+        newYVelocity = ballYVelocity * 0.25f;
+    }
+    ballYVelocity = newYVelocity;
+
+    // calculate x velocity with Pythagorean theorem; this is fast because
+    // our hardware has an FPU
+    ballXVelocity = xDir * sqrtf((currentSpeed * currentSpeed) - (ballYVelocity * ballYVelocity));
+}
+
+static void checkCollisions()
+{
+    // top and bottom walls
+    if (ballY <= 0)
+    {
+        ballY = 0;
+        ballYVelocity = -ballYVelocity;
+    }
+    else if (ballY >= SCREEN_HEIGHT - BALL_SIZE)
+    {
+        ballY = SCREEN_HEIGHT - BALL_SIZE;
+        ballYVelocity = -ballYVelocity;
+    }
+
+    // paddle collisions
+    if ((ballX <= PADDLE_X_OFFSET + PADDLE_WIDTH) && (ballX + BALL_SIZE >= PADDLE_X_OFFSET))
+    {
+        if (ballY <= paddle1Y + PADDLE_HEIGHT && ballY + BALL_SIZE >= paddle1Y)
+        {
+            // rubberband ball outside of paddle
+            ballX = PADDLE_X_OFFSET + PADDLE_WIDTH;
+            processPaddleHit(paddle1Y, 1.0f);
+        }
+    }
+
+    if ((ballX + BALL_SIZE >= SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH) && (ballX <= SCREEN_WIDTH - PADDLE_X_OFFSET))
+    {
+        if (ballY <= paddle2Y + PADDLE_HEIGHT && ballY + BALL_SIZE >= paddle2Y)
+        {
+            // rubberband ball outside of paddle
+            ballX = SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH - BALL_SIZE;
+            processPaddleHit(paddle2Y, -1.0f);
+        }
+    }
+
+    // scoring
+    if (ballX < 0)
+    {
+        pointWinner = 2; // right side (P2) wins point
+    }
+    else if (ballX > SCREEN_WIDTH)
+    {
+        pointWinner = 1;
+    }
+}
+
+// triggered arbitrarily often by an ISR; it is fine that this hijacks game loop execution since it takes negligible time to execute
+void updatePhysics(timer_callback_args_t *arg)
+{
+    p1Analog = analogRead(P1_POT_PIN);
+    if (!inWiFiMode)
+    {
+        p2Analog = analogRead(P2_POT_PIN);
+    }
+
+    if (currentState == PLAYING)
+    {
+        ballX += ballXVelocity;
+        ballY += ballYVelocity;
+        checkCollisions();
+    }
+}
