@@ -4,6 +4,7 @@
 #include <Adafruit_ST7735.h>
 #include <WiFiS3.h>
 #include <WiFiUdp.h>
+#include <FspTimer.h>
 
 constexpr int CHIP_SELECT = 10;
 constexpr int RST = 9;
@@ -19,7 +20,8 @@ constexpr int PADDLE_HEIGHT = 20;
 // pins 11 and 13 are reserved for the display!
 
 Adafruit_ST7735 screen = Adafruit_ST7735(CHIP_SELECT, COMMAND, RST);
-WiFiUDP Udp;
+WiFiUDP udp;
+FspTimer physicsTimer;
 unsigned int port = 2390;
 
 enum GameState
@@ -37,10 +39,12 @@ enum GameState
 
 GameState currentState = INIT;
 GameState previousState = INIT; // so we can unpause
-bool isWiFiMode = false;
 
 unsigned long lastDrawnFrame = 0;
 constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
+
+volatile int p1Analog, p2Analog;
+volatile bool isWiFiMode = false;
 
 volatile int score1, score2;
 volatile float ballX, ballY, ballXVelocity, ballYVelocity; // center of the ball
@@ -63,6 +67,22 @@ void setup()
   pinMode(START_BTN, INPUT_PULLUP); // active-low!
   analogWriteResolution(12);
   lastDrawnFrame = millis() - FRAME_DELAY; // loop isn't idle for the first 33 millis
+
+  // timer config
+  uint8_t timer_type = GPT_TIMER; // standard GPT_TIMER
+  int8_t timer_index = FspTimer::get_available_timer(timer_type);
+  if (timer_index >= 0)
+  {
+    // 200 Hz targets a 5 ms physics engine
+    physicsTimer.begin(TIMER_MODE_PERIODIC, timer_type, timer_index, 200.0f, 0.0f, updatePhysics);
+    physicsTimer.setup_overflow_irq();
+    physicsTimer.open();
+    physicsTimer.start();
+  }
+  else
+  {
+    Serial.println("no hardware timers available");
+  }
 }
 
 void loop()
@@ -116,7 +136,16 @@ void prepServe()
 }
 
 // triggered arbitrarily often by an ISR; it is fine that this hijacks game loop execution since it takes negligible time to execute
-void updatePhysics()
+void updatePhysics(timer_callback_args_t *arg)
 {
-  // TODO
+  p1Analog = analogRead(P1_POT_PIN);
+  if (!isWiFiMode)
+  {
+    p2Analog = analogRead(P2_POT_PIN);
+  }
+
+  if (currentState == PLAYING)
+  {
+    // move ball, check collisions, etc.
+  }
 }
