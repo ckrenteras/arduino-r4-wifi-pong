@@ -6,7 +6,7 @@ int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
 volatile int p1Analog = 0, p2Analog = 0;
 volatile bool inWiFiMode = false;
 
-volatile int score1 = 0, score2 = 0, pointWinner = 0;
+int score1 = 0, score2 = 0, pointWinner = 0;
 volatile float ballX = 0.0f, ballY = 0.0f;
 static volatile float ballXVelocity = 0.0f, ballYVelocity = 0.0f;
 volatile int paddle1Y = 0, paddle2Y = 0;
@@ -29,6 +29,7 @@ void prepServe()
     ballY = SCREEN_HEIGHT / 2 - BALL_SIZE / 2;
     currentSpeed = START_SPEED[speedMode];
     currentMaxY = currentSpeed * 0.8f;
+    // TODO: make serve not always go to the right
     ballXVelocity = currentSpeed;
     ballYVelocity = 0.0f;
     pointWinner = 0;
@@ -138,7 +139,7 @@ void updatePhysics(timer_callback_args_t *arg)
         p2Analog = analogRead(P2_POT_PIN);
     }
 
-    if (currentState == PLAYING)
+    if (currentState == PLAYING && pointWinner == 0)
     {
         ballX += ballXVelocity;
         ballY += ballYVelocity;

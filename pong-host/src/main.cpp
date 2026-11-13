@@ -24,8 +24,8 @@ volatile GameState currentState = INIT;
 
 unsigned long lastDrawnFrame, serveTimer;
 constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
-bool startButtonReleased = true;
-bool pauseButtonReleased = true;
+bool lastStartState = HIGH;
+bool lastPauseState = HIGH;
 
 int win = 11; // TODO: let user change this
 
@@ -65,14 +65,14 @@ void loop()
   {
     lastDrawnFrame = millis();
 
-    if (digitalRead(START_BTN) == HIGH)
-    {
-      startButtonReleased = true;
-    }
-    if (digitalRead(PAUSE_BTN) == HIGH)
-    {
-      pauseButtonReleased = true;
-    }
+    bool currentStartState = digitalRead(START_BTN);
+    bool currentPauseState = digitalRead(PAUSE_BTN);
+
+    bool startJustPressed = (lastStartState == HIGH && currentStartState == LOW);
+    bool pauseJustPressed = (lastPauseState == HIGH && currentPauseState == LOW);
+
+    lastStartState = currentStartState;
+    lastPauseState = currentPauseState;
 
     switch (currentState)
     {
@@ -93,9 +93,9 @@ void loop()
         // TODO: draw wifi selected
       }
 
-      if (startButtonReleased && digitalRead(START_BTN) == LOW)
+      if (startJustPressed)
       {
-        startButtonReleased = false;
+        // startButtonReleased = false;
         // no need to debounce, we're leaving this state
         if (inWiFiMode)
         {
@@ -131,9 +131,9 @@ void loop()
         // TODO: draw fast mode
       }
 
-      if (startButtonReleased && digitalRead(START_BTN) == LOW)
+      if (startJustPressed)
       {
-        startButtonReleased = false;
+        // startButtonReleased = false;
         // no need to debounce, we're leaving this state
         currentState = SERVE;
       }
@@ -163,9 +163,9 @@ void loop()
         paddle2Y = map(p2Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
       }
 
-      if (pauseButtonReleased && digitalRead(PAUSE_BTN) == LOW)
+      if (pauseJustPressed)
       {
-        pauseButtonReleased = false;
+        // pauseButtonReleased = false;
         currentState = PAUSED;
         break;
       }
@@ -190,9 +190,9 @@ void loop()
 
     case PAUSED:
       // no need to debounce
-      if (pauseButtonReleased && digitalRead(PAUSE_BTN) == LOW)
+      if (pauseJustPressed)
       {
-        pauseButtonReleased = false;
+        // pauseButtonReleased = false;
         currentState = PLAYING;
       }
       break;
@@ -218,9 +218,9 @@ void loop()
 
     case GAME_OVER:
       // don't display anything, use whatever SCORE put on the display
-      if (startButtonReleased && digitalRead(START_BTN) == LOW)
+      if (startJustPressed)
       {
-        startButtonReleased = false;
+        // startButtonReleased = false;
         resetGame();
         currentState = MENU;
       }
