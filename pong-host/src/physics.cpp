@@ -4,9 +4,9 @@ static constexpr float START_SPEED[3] = {1.5f, 2.5f, 4.0f};
 int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
 
 volatile int p1Analog = 0, p2Analog = 0;
-volatile bool inWiFiMode = false;
-
-int score1 = 0, score2 = 0, pointWinner = 0;
+extern volatile bool inWiFiMode;
+int score1 = 0, score2 = 0;
+volatile int pointWinner = 0;
 volatile float ballX = 0.0f, ballY = 0.0f;
 static volatile float ballXVelocity = 0.0f, ballYVelocity = 0.0f;
 volatile int paddle1Y = 0, paddle2Y = 0;
@@ -141,6 +141,12 @@ void updatePhysics(timer_callback_args_t *arg)
 
     if (currentState == PLAYING && pointWinner == 0)
     {
+        // TODO: add some "weight" to the paddle so you can't just put it wherever you want?
+        paddle1Y = map(p1Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
+        if (!inWiFiMode)
+        {
+            paddle2Y = map(p2Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
+        }
         ballX += ballXVelocity;
         ballY += ballYVelocity;
         checkCollisions();

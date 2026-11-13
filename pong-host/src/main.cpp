@@ -6,21 +6,19 @@
 #include <WiFiUdp.h>
 #include <FspTimer.h>
 #include "physics.h"
+#include "display.h"
 
-constexpr int CHIP_SELECT = 10;
-constexpr int RST = 9;
-constexpr int COMMAND = 8; // what does this one do?
 constexpr int START_BTN = 2;
 constexpr int PAUSE_BTN = 3;
 constexpr int AUDIO_PIN = A0;
 // pins 11 and 13 are reserved for the display!
 
-Adafruit_ST7735 screen = Adafruit_ST7735(CHIP_SELECT, COMMAND, RST);
 WiFiUDP udp;
 FspTimer physicsTimer;
 unsigned int port = 2390;
 
 volatile GameState currentState = INIT;
+volatile bool inWiFiMode = false;
 
 unsigned long lastDrawnFrame, serveTimer;
 constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
@@ -32,9 +30,7 @@ int win = 11; // TODO: let user change this
 void setup()
 {
   Serial.begin(115200);
-  screen.initR(INITR_BLACKTAB); // is this right?
-  screen.setRotation(1);        // landscape mode
-  screen.fillScreen(ST77XX_BLACK);
+  initDisplay();
   pinMode(START_BTN, INPUT_PULLUP); // active-low!
   pinMode(PAUSE_BTN, INPUT_PULLUP);
   analogWriteResolution(12);
@@ -77,34 +73,30 @@ void loop()
     switch (currentState)
     {
     case INIT:
+      // Serial.println("hi");
       resetGame();
+      resetMenuDrawStates();
       currentState = MODE_SELECT;
       break;
 
     case MODE_SELECT:
+      // Serial.println(p1Analog);
       if (p1Analog < 2000)
       {
         inWiFiMode = false;
-        // TODO: draw local selected
       }
       else if (p1Analog > 2100)
       {
         inWiFiMode = true;
-        // TODO: draw wifi selected
       }
+
+      drawModeSelect();
 
       if (startJustPressed)
       {
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
-        if (inWiFiMode)
-        {
-          currentState = WAIT_CONNECT;
-        }
-        else
-        {
-          currentState = MENU;
-        }
+        currentState = inWiFiMode ? WAIT_CONNECT : MENU;
       }
       break;
 
@@ -156,13 +148,6 @@ void loop()
       break;
 
     case PLAYING:
-      // TODO: add some "weight" to the paddle so you can't just put it wherever you want?
-      paddle1Y = map(p1Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
-      if (!inWiFiMode)
-      {
-        paddle2Y = map(p2Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
-      }
-
       if (pauseJustPressed)
       {
         // pauseButtonReleased = false;
