@@ -41,4 +41,3 @@ extern volatile int paddle1Y, paddle2Y; // top-left of the paddles
 void prepServe();
 void resetGame();
 void updatePhysics(timer_callback_args_t *arg);
-void checkCollisions();

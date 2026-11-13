@@ -6,35 +6,31 @@
 #include <WiFiUdp.h>
 #include <FspTimer.h>
 #include "physics.h"
+#include "display.h"
 
-constexpr int CHIP_SELECT = 10;
-constexpr int RST = 9;
-constexpr int COMMAND = 8; // what does this one do?
 constexpr int START_BTN = 2;
 constexpr int PAUSE_BTN = 3;
 constexpr int AUDIO_PIN = A0;
 // pins 11 and 13 are reserved for the display!
 
-Adafruit_ST7735 screen = Adafruit_ST7735(CHIP_SELECT, COMMAND, RST);
 WiFiUDP udp;
 FspTimer physicsTimer;
 unsigned int port = 2390;
 
 volatile GameState currentState = INIT;
+volatile bool inWiFiMode = false;
 
 unsigned long lastDrawnFrame, serveTimer;
 constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
-bool startButtonReleased = true;
-bool pauseButtonReleased = true;
+bool lastStartState = HIGH;
+bool lastPauseState = HIGH;
 
 int win = 11; // TODO: let user change this
 
 void setup()
 {
   Serial.begin(115200);
-  screen.initR(INITR_BLACKTAB); // is this right?
-  screen.setRotation(1);        // landscape mode
-  screen.fillScreen(ST77XX_BLACK);
+  initDisplay();
   pinMode(START_BTN, INPUT_PULLUP); // active-low!
   pinMode(PAUSE_BTN, INPUT_PULLUP);
   analogWriteResolution(12);
@@ -65,46 +61,42 @@ void loop()
   {
     lastDrawnFrame = millis();
 
-    if (digitalRead(START_BTN) == HIGH)
-    {
-      startButtonReleased = true;
-    }
-    if (digitalRead(PAUSE_BTN) == HIGH)
-    {
-      pauseButtonReleased = true;
-    }
+    bool currentStartState = digitalRead(START_BTN);
+    bool currentPauseState = digitalRead(PAUSE_BTN);
+
+    bool startJustPressed = (lastStartState == HIGH && currentStartState == LOW);
+    bool pauseJustPressed = (lastPauseState == HIGH && currentPauseState == LOW);
+
+    lastStartState = currentStartState;
+    lastPauseState = currentPauseState;
 
     switch (currentState)
     {
     case INIT:
+      // Serial.println("hi");
       resetGame();
+      resetMenuDrawStates();
       currentState = MODE_SELECT;
       break;
 
     case MODE_SELECT:
+      // Serial.println(p1Analog);
       if (p1Analog < 2000)
       {
         inWiFiMode = false;
-        // TODO: draw local selected
       }
       else if (p1Analog > 2100)
       {
         inWiFiMode = true;
-        // TODO: draw wifi selected
       }
 
-      if (startButtonReleased && digitalRead(START_BTN) == LOW)
+      drawModeSelect();
+
+      if (startJustPressed)
       {
-        startButtonReleased = false;
+        // startButtonReleased = false;
         // no need to debounce, we're leaving this state
-        if (inWiFiMode)
-        {
-          currentState = WAIT_CONNECT;
-        }
-        else
-        {
-          currentState = MENU;
-        }
+        currentState = inWiFiMode ? WAIT_CONNECT : MENU;
       }
       break;
 
@@ -131,9 +123,9 @@ void loop()
         // TODO: draw fast mode
       }
 
-      if (startButtonReleased && digitalRead(START_BTN) == LOW)
+      if (startJustPressed)
       {
-        startButtonReleased = false;
+        // startButtonReleased = false;
         // no need to debounce, we're leaving this state
         currentState = SERVE;
       }
@@ -156,16 +148,9 @@ void loop()
       break;
 
     case PLAYING:
-      // TODO: add some "weight" to the paddle so you can't just put it wherever you want?
-      paddle1Y = map(p1Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
-      if (!inWiFiMode)
+      if (pauseJustPressed)
       {
-        paddle2Y = map(p2Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
-      }
-
-      if (pauseButtonReleased && digitalRead(PAUSE_BTN) == LOW)
-      {
-        pauseButtonReleased = false;
+        // pauseButtonReleased = false;
         currentState = PAUSED;
         break;
       }
@@ -190,9 +175,9 @@ void loop()
 
     case PAUSED:
       // no need to debounce
-      if (pauseButtonReleased && digitalRead(PAUSE_BTN) == LOW)
+      if (pauseJustPressed)
       {
-        pauseButtonReleased = false;
+        // pauseButtonReleased = false;
         currentState = PLAYING;
       }
       break;
@@ -218,9 +203,9 @@ void loop()
 
     case GAME_OVER:
       // don't display anything, use whatever SCORE put on the display
-      if (startButtonReleased && digitalRead(START_BTN) == LOW)
+      if (startJustPressed)
       {
-        startButtonReleased = false;
+        // startButtonReleased = false;
         resetGame();
         currentState = MENU;
       }
