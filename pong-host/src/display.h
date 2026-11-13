@@ -13,3 +13,5 @@ constexpr int COMMAND = 8; // what does this one do?
 void initDisplay();
 void resetMenuDrawStates();
 void drawModeSelect();
+void drawPlaying();
+void drawMenu();

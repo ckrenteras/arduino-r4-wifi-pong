@@ -80,6 +80,7 @@ void loop()
       break;
 
     case MODE_SELECT:
+      drawModeSelect();
       // Serial.println(p1Analog);
       if (p1Analog < 2000)
       {
@@ -89,8 +90,6 @@ void loop()
       {
         inWiFiMode = true;
       }
-
-      drawModeSelect();
 
       if (startJustPressed)
       {
@@ -105,22 +104,20 @@ void loop()
       break;
 
     case MENU:
+      drawMenu();
       // TODO: let user pick winning score
       // 1365 = 4095 / 3
       if (p1Analog < 1365)
       {
         speedMode = 0;
-        // TODO: draw slow mode
       }
       else if (p1Analog < 2730)
       {
         speedMode = 1;
-        // TODO: draw medium mode
       }
       else
       {
         speedMode = 2;
-        // TODO: draw fast mode
       }
 
       if (startJustPressed)
@@ -148,6 +145,8 @@ void loop()
       break;
 
     case PLAYING:
+      drawPlaying();
+
       if (pauseJustPressed)
       {
         // pauseButtonReleased = false;
@@ -170,7 +169,6 @@ void loop()
         currentState = SCORE;
       }
 
-      // TODO: draw the game screen
       break;
 
     case PAUSED:

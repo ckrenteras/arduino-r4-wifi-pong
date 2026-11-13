@@ -1,6 +1,6 @@
 #include "physics.h"
 
-static constexpr float START_SPEED[3] = {1.5f, 2.5f, 4.0f};
+static constexpr float START_SPEED[3] = {0.5f, 1.0f, 1.5f};
 int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
 
 volatile int p1Analog = 0, p2Analog = 0;
@@ -42,11 +42,11 @@ static inline void processPaddleHit(float hitPaddleY, float xDir)
 {
     ++rallyCount;
     // confirm 7.0 pixels per 5ms is the velocity limit?
-    if (((rallyCount & 0b11) == 0) && currentSpeed < 7.0f)
+    if (((rallyCount & 0b111) == 0b101) && currentSpeed < 7.0f)
     {
         // good increment?
-        currentSpeed += 0.5f;
-        currentMaxY += 0.4f; // always 4/5ths of currentSpeed
+        currentSpeed += 0.1f;
+        currentMaxY += 0.08f; // always 4/5ths of currentSpeed
     }
 
     // relative hit position ranges from -1 at the top edge to 1 at the bottom edge
