@@ -195,7 +195,7 @@ void loop()
         currentState = GAME_OVER;
         break;
       }
-      else
+      else //6-4
       {
         currentState = SERVE;
       }
