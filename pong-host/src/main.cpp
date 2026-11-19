@@ -9,7 +9,7 @@
 #include "display.h"
 
 constexpr int START_BTN = 2;
-constexpr int PAUSE_BTN = 3;
+// constexpr int PAUSE_BTN = 3;
 constexpr int AUDIO_PIN = A0;
 // pins 11 and 13 are reserved for the display!
 
@@ -23,7 +23,7 @@ volatile bool inWiFiMode = false;
 unsigned long lastDrawnFrame, serveTimer;
 constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
 bool lastStartState = HIGH;
-bool lastPauseState = HIGH;
+// bool lastPauseState = HIGH;
 
 int win = 11; // TODO: let user change this
 
@@ -32,7 +32,7 @@ void setup()
   Serial.begin(115200);
   initDisplay();
   pinMode(START_BTN, INPUT_PULLUP); // active-low!
-  pinMode(PAUSE_BTN, INPUT_PULLUP);
+  // pinMode(PAUSE_BTN, INPUT_PULLUP);
   analogWriteResolution(12);
   analogReadResolution(12);
 
@@ -62,13 +62,13 @@ void loop()
     lastDrawnFrame = millis();
 
     bool currentStartState = digitalRead(START_BTN);
-    bool currentPauseState = digitalRead(PAUSE_BTN);
+    // bool currentPauseState = digitalRead(PAUSE_BTN);
 
     bool startJustPressed = (lastStartState == HIGH && currentStartState == LOW);
-    bool pauseJustPressed = (lastPauseState == HIGH && currentPauseState == LOW);
+    // bool pauseJustPressed = (lastPauseState == HIGH && currentPauseState == LOW);
 
     lastStartState = currentStartState;
-    lastPauseState = currentPauseState;
+    // lastPauseState = currentPauseState;
 
     switch (currentState)
     {
@@ -83,16 +83,16 @@ void loop()
     case MODE_SELECT: // S1
       drawModeSelect();
       // Serial.println(p1Analog);
-      if (p1Analog < 2000)  // 1-1a
+      if (p1Analog < 2000) // 1-1a
       {
         inWiFiMode = false;
       }
-      else if (p1Analog > 2100) //1-1b
+      else if (p1Analog > 2100) // 1-1b
       {
         inWiFiMode = true;
       }
 
-      if (startJustPressed)  // 1-2 or 1-3
+      if (startJustPressed) // 1-2 or 1-3
       {
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
@@ -130,14 +130,14 @@ void loop()
       }
       break;
 
-    case SERVE: //S4
+    case SERVE: // S4
       if (serveTimer == 0)
       {
         serveTimer = millis();
         prepServe();
       }
 
-      if (millis() - serveTimer >= 2000) //4-5
+      if (millis() - serveTimer >= 2000) // 4-5
       {
         serveTimer = 0;
         currentState = PLAYING;
@@ -149,7 +149,7 @@ void loop()
     case PLAYING: // S5
       drawPlaying();
 
-      if (pauseJustPressed) //5-8
+      if (startJustPressed) // 5-8, CHANGE TO PAUSE IF THIS DOENST WORK
       {
         // pauseButtonReleased = false;
         currentState = PAUSED;
@@ -175,27 +175,27 @@ void loop()
 
     case PAUSED: // S8
       // no need to debounce
-      if (pauseJustPressed) //8-5
+      if (startJustPressed) // 8-5, CHANGE TO PAUSE IF THIS DOESNT WORK
       {
         // pauseButtonReleased = false;
         currentState = PLAYING;
       }
       break;
 
-    case SCORE: // S6
+    case SCORE:          // S6
       if (score1 >= win) // 6-7a
       {
         // TODO: display player 1 win
         currentState = GAME_OVER;
         break;
       }
-      else if (score2 >= win) //6-7b
+      else if (score2 >= win) // 6-7b
       {
         // TODO: display player 2 win
         currentState = GAME_OVER;
         break;
       }
-      else //6-4
+      else // 6-4
       {
         currentState = SERVE;
       }
