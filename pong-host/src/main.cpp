@@ -72,38 +72,40 @@ void loop()
 
     switch (currentState)
     {
-    case INIT:
+    case INIT: // S0
+      // 0-1
       // Serial.println("hi");
       resetGame();
       resetMenuDrawStates();
       currentState = MODE_SELECT;
       break;
 
-    case MODE_SELECT:
+    case MODE_SELECT: // S1
       drawModeSelect();
       // Serial.println(p1Analog);
-      if (p1Analog < 2000)
+      if (p1Analog < 2000)  // 1-1a
       {
         inWiFiMode = false;
       }
-      else if (p1Analog > 2100)
+      else if (p1Analog > 2100) //1-1b
       {
         inWiFiMode = true;
       }
 
-      if (startJustPressed)
+      if (startJustPressed)  // 1-2 or 1-3
       {
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
-        currentState = inWiFiMode ? WAIT_CONNECT : MENU;
+        currentState = inWiFiMode ? WAIT_CONNECT : MENU; // this is kind of the guard for 1-2 vs. 1-3
+                                                         // maybe worth splitting to separate cases
       }
       break;
 
-    case WAIT_CONNECT:
+    case WAIT_CONNECT: // S2
       // TODO
       break;
 
-    case MENU:
+    case MENU: // S3
       drawMenu();
       // TODO: let user pick winning score
       // 1365 = 4095 / 3
@@ -120,7 +122,7 @@ void loop()
         speedMode = 2;
       }
 
-      if (startJustPressed)
+      if (startJustPressed) // 3-4
       {
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
@@ -128,14 +130,14 @@ void loop()
       }
       break;
 
-    case SERVE:
+    case SERVE: //S4
       if (serveTimer == 0)
       {
         serveTimer = millis();
         prepServe();
       }
 
-      if (millis() - serveTimer >= 2000)
+      if (millis() - serveTimer >= 2000) //4-5
       {
         serveTimer = 0;
         currentState = PLAYING;
@@ -144,10 +146,10 @@ void loop()
       // TODO: draw something (the playing screen i would think)
       break;
 
-    case PLAYING:
+    case PLAYING: // S5
       drawPlaying();
 
-      if (pauseJustPressed)
+      if (pauseJustPressed) //5-8
       {
         // pauseButtonReleased = false;
         currentState = PAUSED;
@@ -171,35 +173,35 @@ void loop()
 
       break;
 
-    case PAUSED:
+    case PAUSED: // S8
       // no need to debounce
-      if (pauseJustPressed)
+      if (pauseJustPressed) //8-5
       {
         // pauseButtonReleased = false;
         currentState = PLAYING;
       }
       break;
 
-    case SCORE:
-      if (score1 >= win)
+    case SCORE: // S6
+      if (score1 >= win) // 6-7a
       {
         // TODO: display player 1 win
         currentState = GAME_OVER;
         break;
       }
-      else if (score2 >= win)
+      else if (score2 >= win) //6-7b
       {
         // TODO: display player 2 win
         currentState = GAME_OVER;
         break;
       }
-      else
+      else //6-4
       {
         currentState = SERVE;
       }
       break;
 
-    case GAME_OVER:
+    case GAME_OVER: // S7
       // don't display anything, use whatever SCORE put on the display
       if (startJustPressed)
       {
