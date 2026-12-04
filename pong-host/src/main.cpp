@@ -7,15 +7,21 @@
 #include <FspTimer.h>
 #include "physics.h"
 #include "display.h"
+#include "secrets.h"
+#include "wifi.h"
 
 constexpr int START_BTN = 2;
 // constexpr int PAUSE_BTN = 3;
 constexpr int AUDIO_PIN = A0;
 // pins 11 and 13 are reserved for the display!
 
-WiFiUDP udp;
 FspTimer physicsTimer;
+
+WiFiUDP udp;
 unsigned int port = 2390;
+const char *ssid = WIFI_SSID;
+const char *password = WIFI_PASSWORD;
+int num_host_attempts;
 
 volatile GameState currentState = INIT;
 volatile bool inWiFiMode = false;
@@ -102,7 +108,14 @@ void loop()
       break;
 
     case WAIT_CONNECT: // S2
-      // TODO
+      if (startHostNetwork(ssid, password, udp, port))
+      { // 2-3
+        currentState = MENU;
+      }
+      else
+      { // 2-1
+        currentState = MODE_SELECT;
+      }
       break;
 
     case MENU: // S3
