@@ -37,6 +37,14 @@ uint16_t hostSeq = 0;
 
 int win = 11; // TODO: let user change this
 
+// DIAGNOSTICS
+unsigned long fpsWindowStart = 0;
+uint32_t frameCount = 0;
+unsigned long totalPollMs = 0;
+unsigned long totalDrawMs = 0;
+unsigned long totalSendMs = 0;
+unsigned long maxFrameMs = 0;
+
 static void broadcastIfConnected()
 {
   if (!inWiFiMode || currentState == WAIT_CONNECT || currentState == RECONNECTING || !isClientConnected())
@@ -91,8 +99,9 @@ void loop()
   // gate the game loop to 30 FPS
   if (millis() - lastDrawnFrame >= FRAME_DELAY)
   {
-    lastDrawnFrame = millis();
-    unsigned long t0 = 0, t1 = 0;
+    // change later if removing diagnostics
+    unsigned long frameStart = millis();
+    lastDrawnFrame = frameStart;
 
     bool currentStartState = digitalRead(START_BTN);
     // bool currentPauseState = digitalRead(PAUSE_BTN);
@@ -105,14 +114,13 @@ void loop()
 
     bool clientPauseJustPressed = false;
     bool gotClientPacket = false;
+
+    unsigned long tPollStart = millis();
     if (inWiFiMode && hostNetworkStarted)
     {
       ClientPacket clientPkt{};
       bool acceptAnySeq = (currentState == WAIT_CONNECT || currentState == RECONNECTING);
-      t0 = millis();
       gotClientPacket = pollClientPacket(udp, clientPkt, acceptAnySeq);
-      t1 = millis();
-
       if (gotClientPacket)
       {
         // probably unnecessary but defends against bad packets
@@ -133,6 +141,9 @@ void loop()
         lastClientPause = clientPkt.pauseBtn;
       }
     }
+
+    unsigned long tPollEnd = millis();
+    unsigned long tDrawStart = millis();
 
     switch (currentState)
     {
@@ -342,17 +353,48 @@ void loop()
       }
       break;
     }
-    unsigned long t2 = millis();
+    unsigned long tDrawEnd = millis();
+    unsigned long tSendStart = millis();
     broadcastIfConnected();
-    unsigned long t3 = millis();
+    unsigned long tSendEnd = millis();
 
-    if (inWiFiMode && hostNetworkStarted)
+    unsigned long frameMs = tSendEnd - frameStart;
+    totalPollMs += (tPollEnd - tPollStart);
+    totalDrawMs += (tDrawEnd - tDrawStart);
+    totalSendMs += (tSendEnd - tSendStart);
+    if (frameMs > maxFrameMs)
     {
-      Serial.print("poll: ");
-      Serial.print(t1 - t0);
-      Serial.print(" ms | send: ");
-      Serial.print(t3 - t2);
+      maxFrameMs = frameMs;
+    }
+    ++frameCount;
+
+    // Report once per second
+    if (fpsWindowStart == 0)
+    {
+      fpsWindowStart = frameStart;
+    }
+    unsigned long windowElapsed = tSendEnd - fpsWindowStart;
+    if (windowElapsed >= 1000)
+    {
+      float fps = (frameCount * 1000.0f) / windowElapsed;
+      Serial.print("FPS: ");
+      Serial.print(fps, 1);
+      Serial.print(" | avg(ms) poll=");
+      Serial.print(totalPollMs / frameCount);
+      Serial.print(" draw=");
+      Serial.print(totalDrawMs / frameCount);
+      Serial.print(" send=");
+      Serial.print(totalSendMs / frameCount);
+      Serial.print(" | maxFrame=");
+      Serial.print(maxFrameMs);
       Serial.println(" ms");
+
+      fpsWindowStart = tSendEnd;
+      frameCount = 0;
+      totalPollMs = 0;
+      totalDrawMs = 0;
+      totalSendMs = 0;
+      maxFrameMs = 0;
     }
   }
 }
