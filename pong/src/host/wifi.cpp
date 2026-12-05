@@ -128,5 +128,5 @@ bool isClientConnected()
 
 bool isClientTimedOut()
 {
-    return clientConnected && (millis() - lastPacketMs >= CLIENT_TIMEOUT_MS);
+    return clientConnected && (millis() - lastPacketMs >= NET_TIMEOUT_MS);
 }

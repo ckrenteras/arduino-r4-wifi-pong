@@ -15,3 +15,4 @@ void resetMenuDrawStates();
 void drawModeSelect();
 void drawPlaying();
 void drawMenu();
+void clearScreen();

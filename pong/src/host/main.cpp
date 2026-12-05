@@ -18,7 +18,6 @@ constexpr int AUDIO_PIN = A0;
 FspTimer physicsTimer;
 
 WiFiUDP udp;
-constexpr uint16_t UDP_PORT = 2390;
 const char *ssid = WIFI_SSID;
 const char *password = WIFI_PASSWORD;
 int num_host_attempts;
@@ -169,6 +168,7 @@ void loop()
 
       if (startJustPressed) // 1-2 or 1-3
       {
+        clearScreen();
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
         currentState = inWiFiMode ? WAIT_CONNECT : MENU; // this is kind of the guard for 1-2 vs. 1-3
@@ -227,6 +227,7 @@ void loop()
 
       if (startJustPressed) // 3-4
       {
+        clearScreen();
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
         currentState = SERVE;
@@ -250,6 +251,7 @@ void loop()
 
       if (millis() - serveTimer >= 2000) // 4-5
       {
+        clearScreen();
         serveTimer = 0;
         currentState = PLAYING;
       }
@@ -268,6 +270,7 @@ void loop()
 
       if (startJustPressed || clientPauseJustPressed) // 5-8, CHANGE TO PAUSE IF THIS DOESNT WORK
       {
+        clearScreen();
         // pauseButtonReleased = false;
         currentState = PAUSED;
         break;
@@ -283,7 +286,7 @@ void loop()
         {
           ++score2;
         }
-
+        clearScreen();
         pointWinner = 0;
         currentState = SCORE;
       }
@@ -300,6 +303,7 @@ void loop()
       // no need to debounce
       if (startJustPressed || clientPauseJustPressed) // 8-5, CHANGE TO PAUSE IF THIS DOESNT WORK
       {
+        clearScreen();
         // pauseButtonReleased = false;
         currentState = PLAYING;
       }
@@ -327,18 +331,21 @@ void loop()
     case SCORE:          // S6
       if (score1 >= win) // 6-7a
       {
+        clearScreen();
         // TODO: display player 1 win
         currentState = GAME_OVER;
         break;
       }
       else if (score2 >= win) // 6-7b
       {
+        clearScreen();
         // TODO: display player 2 win
         currentState = GAME_OVER;
         break;
       }
       else // 6-4
       {
+        clearScreen();
         currentState = SERVE;
       }
       break;
@@ -347,6 +354,7 @@ void loop()
       // don't display anything, use whatever SCORE put on the display
       if (startJustPressed)
       {
+        clearScreen();
         // startButtonReleased = false;
         resetGame();
         currentState = MENU;

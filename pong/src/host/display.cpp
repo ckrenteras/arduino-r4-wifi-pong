@@ -5,6 +5,11 @@ static int lastDrawnState = -1;
 static int lastDrawnWiFiMode = -1;  // -1 = never, 0 = local, 1 = wifi
 static int lastDrawnSpeedMode = -1; // -1 = never, 0 = slow, 1 = medium, 2 = fast
 
+static int lastDrawnPaddle1Y;
+static int lastDrawnPaddle2Y;
+static int lastDrawnBallX;
+static int lastDrawnBallY;
+
 void initDisplay()
 {
     screen.initR(INITR_GREENTAB); // is this right?
@@ -56,28 +61,49 @@ void drawModeSelect()
 
 void drawPlaying()
 {
-    // remove later
-    screen.fillScreen(ST77XX_BLACK);
-    // score
+    // (for now) erase old score, draw new one
+    screen.fillRect(SCREEN_WIDTH / 2 - 12, 2, 36, 8, ST77XX_BLACK);
     screen.setTextSize(1);
     screen.setTextColor(ST77XX_WHITE);
-    screen.setCursor(SCREEN_WIDTH / 2 - 10, 2);
-    screen.print(score1);
-    screen.print("  ");
-    screen.print(score2);
+    screen.setCursor(SCREEN_WIDTH / 2 - 12, 2);
+    screen.print(String(score1) + "  " + String(score2));
 
-    // midline
+    // (for now) draw midline
     screen.drawFastVLine(SCREEN_WIDTH / 2, 0, SCREEN_HEIGHT, ST77XX_WHITE);
 
-    // paddles
-    screen.drawRect(PADDLE_X_OFFSET, paddle1Y, PADDLE_WIDTH, PADDLE_HEIGHT, ST77XX_WHITE);
-    screen.fillRect(PADDLE_X_OFFSET, paddle1Y, PADDLE_WIDTH, PADDLE_HEIGHT, ST77XX_WHITE);
-    screen.drawRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y, PADDLE_WIDTH, PADDLE_HEIGHT, ST77XX_WHITE);
-    screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y, PADDLE_WIDTH, PADDLE_HEIGHT, ST77XX_WHITE);
+    // draw delta between paddle positions
+    if (paddle1Y < lastDrawnPaddle1Y)
+    {
+        screen.fillRect(PADDLE_X_OFFSET, paddle1Y, PADDLE_WIDTH, lastDrawnPaddle1Y - paddle1Y, ST77XX_WHITE);
+        screen.fillRect(PADDLE_X_OFFSET, paddle1Y + PADDLE_HEIGHT, PADDLE_WIDTH, lastDrawnPaddle1Y - paddle1Y, ST77XX_BLACK);
+    }
+    else if (paddle1Y > lastDrawnPaddle1Y)
+    {
+        screen.fillRect(PADDLE_X_OFFSET, lastDrawnPaddle1Y + PADDLE_HEIGHT, PADDLE_WIDTH, paddle1Y - lastDrawnPaddle1Y, ST77XX_WHITE);
+        screen.fillRect(PADDLE_X_OFFSET, lastDrawnPaddle1Y, PADDLE_WIDTH, paddle1Y - lastDrawnPaddle1Y, ST77XX_BLACK);
+    }
 
-    // ball
-    screen.drawRect(ballX, ballY, BALL_SIZE, BALL_SIZE, ST77XX_WHITE);
+    // TODO: fix, this breaks it for some reason
+    if (paddle2Y < lastDrawnPaddle2Y)
+    {
+        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y, PADDLE_WIDTH, lastDrawnPaddle2Y - paddle2Y, ST77XX_WHITE);
+        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y + PADDLE_HEIGHT, PADDLE_WIDTH, lastDrawnPaddle2Y - paddle2Y, ST77XX_BLACK);
+    }
+    else if (paddle2Y > lastDrawnPaddle2Y)
+    {
+        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, lastDrawnPaddle2Y + PADDLE_HEIGHT, PADDLE_WIDTH, paddle2Y - lastDrawnPaddle2Y, ST77XX_WHITE);
+        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, lastDrawnPaddle2Y, PADDLE_WIDTH, paddle2Y - lastDrawnPaddle2Y, ST77XX_BLACK);
+    }
+
+    // (for now) erase ball, draw new one
+    screen.fillRect(lastDrawnBallX, lastDrawnBallY, BALL_SIZE, BALL_SIZE, ST77XX_BLACK);
     screen.fillRect(ballX, ballY, BALL_SIZE, BALL_SIZE, ST77XX_WHITE);
+
+    // store old score, paddle positions, ball position
+    lastDrawnPaddle1Y = paddle1Y;
+    lastDrawnPaddle2Y = paddle2Y;
+    lastDrawnBallX = ballX;
+    lastDrawnBallY = ballY;
 }
 
 void drawMenu()
@@ -96,7 +122,6 @@ void drawMenu()
         screen.print("Press START");
 
         lastDrawnState = MENU;
-        lastDrawnSpeedMode = -1; // force block below
     }
 
     if (lastDrawnSpeedMode != speedMode)
@@ -119,4 +144,9 @@ void drawMenu()
 
         lastDrawnSpeedMode = (int)speedMode;
     }
+}
+
+void clearScreen()
+{
+    screen.fillScreen(ST77XX_BLACK);
 }
