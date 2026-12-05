@@ -6,3 +6,12 @@ pot: A1
 
 display to do:
 - change entering state, what do we draw (don't just clear maybe just remove)
+
+test client instructions:
+1. flash the host onto a board
+2. open the serial monitor on your computer
+3. select wifi mode
+4. connect to the pong_host wifi network on your computer
+5. in the terminal, navigate to the folder containing this README and test_client.py
+6. in that terminal, run "py test_client.py"
+7. now you can control the client: p to pause, w to move the paddle up, s to move the paddle down
