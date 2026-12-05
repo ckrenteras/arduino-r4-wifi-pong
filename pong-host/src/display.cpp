@@ -62,7 +62,9 @@ void drawPlaying()
     screen.setTextSize(1);
     screen.setTextColor(ST77XX_WHITE);
     screen.setCursor(SCREEN_WIDTH / 2 - 10, 2);
-    screen.print(score1 + "  " + score2);
+    screen.print(score1);
+    screen.print("  ");
+    screen.print(score2);
 
     // midline
     screen.drawFastVLine(SCREEN_WIDTH / 2, 0, SCREEN_HEIGHT, ST77XX_WHITE);
@@ -94,6 +96,7 @@ void drawMenu()
         screen.print("Press START");
 
         lastDrawnState = MENU;
+        lastDrawnSpeedMode = -1; // force block below
     }
 
     if (lastDrawnSpeedMode != speedMode)

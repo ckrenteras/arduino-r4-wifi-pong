@@ -18,7 +18,7 @@ constexpr int AUDIO_PIN = A0;
 FspTimer physicsTimer;
 
 WiFiUDP udp;
-unsigned int port = 2390;
+constexpr uint16_t UDP_PORT = 2390;
 const char *ssid = WIFI_SSID;
 const char *password = WIFI_PASSWORD;
 int num_host_attempts;
@@ -31,7 +31,33 @@ constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
 bool lastStartState = HIGH;
 // bool lastPauseState = HIGH;
 
+bool hostNetworkStarted = false;
+uint8_t lastClientPause = 0;
+uint16_t hostSeq = 0;
+
 int win = 11; // TODO: let user change this
+
+static void broadcastIfConnected()
+{
+  if (!inWiFiMode || currentState == WAIT_CONNECT || currentState == RECONNECTING || !isClientConnected())
+  {
+    return;
+  }
+
+  HostPacket pkt{};
+  pkt.seq = ++hostSeq;
+  pkt.state = static_cast<uint8_t>(currentState);
+  pkt.speedMode = static_cast<uint8_t>(speedMode);
+  pkt.score1 = static_cast<uint8_t>(score1);
+  pkt.score2 = static_cast<uint8_t>(score2);
+  pkt.paddle1Y = static_cast<uint8_t>(paddle1Y);
+  pkt.paddle2Y = static_cast<uint8_t>(paddle2Y);
+  pkt.ballX = static_cast<int16_t>(ballX);
+  pkt.ballY = static_cast<int16_t>(ballY);
+  pkt.soundEvent = 0; // change later
+
+  sendHostState(udp, pkt);
+}
 
 void setup()
 {
@@ -59,13 +85,14 @@ void setup()
   }
 }
 
-// TODO: DRAW THE SCREEN
+// TODO: DRAW THE SCREEN(?)
 void loop()
 {
   // gate the game loop to 30 FPS
   if (millis() - lastDrawnFrame >= FRAME_DELAY)
   {
     lastDrawnFrame = millis();
+    unsigned long t0 = 0, t1 = 0;
 
     bool currentStartState = digitalRead(START_BTN);
     // bool currentPauseState = digitalRead(PAUSE_BTN);
@@ -75,6 +102,37 @@ void loop()
 
     lastStartState = currentStartState;
     // lastPauseState = currentPauseState;
+
+    bool clientPauseJustPressed = false;
+    bool gotClientPacket = false;
+    if (inWiFiMode && hostNetworkStarted)
+    {
+      ClientPacket clientPkt{};
+      bool acceptAnySeq = (currentState == WAIT_CONNECT || currentState == RECONNECTING);
+      t0 = millis();
+      gotClientPacket = pollClientPacket(udp, clientPkt, acceptAnySeq);
+      t1 = millis();
+
+      if (gotClientPacket)
+      {
+        // probably unnecessary but defends against bad packets
+        uint8_t clampedY = clientPkt.paddleY;
+        if (clampedY < 0)
+        {
+          clampedY = 0;
+        }
+
+        if (clampedY > SCREEN_HEIGHT - PADDLE_HEIGHT)
+        {
+          clampedY = SCREEN_HEIGHT - PADDLE_HEIGHT;
+        }
+
+        paddle2Y = clampedY;
+
+        clientPauseJustPressed = (lastClientPause == 0 && clientPkt.pauseBtn == 1);
+        lastClientPause = clientPkt.pauseBtn;
+      }
+    }
 
     switch (currentState)
     {
@@ -108,12 +166,33 @@ void loop()
       break;
 
     case WAIT_CONNECT: // S2
-      if (startHostNetwork(ssid, password, udp, port))
-      { // 2-3
+      if (!hostNetworkStarted)
+      {
+        if (startHostNetwork(ssid, password, udp, UDP_PORT))
+        {
+          hostNetworkStarted = true;
+          lastClientPause = 0;
+          hostSeq = 0;
+        }
+        else
+        {
+          // indicate to user that connection failed?
+          currentState = MODE_SELECT;
+          break;
+        }
+      }
+
+      // TODO: drawWaitConnect()
+      if (gotClientPacket)
+      {
+        Serial.println("client connected");
         currentState = MENU;
       }
-      else
-      { // 2-1
+      // let user press button to go back to MODE_SELECT
+      else if (startJustPressed)
+      {
+        stopHostNetwork(udp);
+        hostNetworkStarted = false;
         currentState = MODE_SELECT;
       }
       break;
@@ -144,6 +223,14 @@ void loop()
       break;
 
     case SERVE: // S4
+      // what to draw?
+
+      if (inWiFiMode && isClientTimedOut())
+      {
+        currentState = RECONNECTING;
+        break;
+      }
+
       if (serveTimer == 0)
       {
         serveTimer = millis();
@@ -160,9 +247,15 @@ void loop()
       break;
 
     case PLAYING: // S5
+      if (inWiFiMode && isClientTimedOut())
+      {
+        currentState = RECONNECTING;
+        break;
+      }
+
       drawPlaying();
 
-      if (startJustPressed) // 5-8, CHANGE TO PAUSE IF THIS DOENST WORK
+      if (startJustPressed || clientPauseJustPressed) // 5-8, CHANGE TO PAUSE IF THIS DOESNT WORK
       {
         // pauseButtonReleased = false;
         currentState = PAUSED;
@@ -187,12 +280,37 @@ void loop()
       break;
 
     case PAUSED: // S8
+      if (inWiFiMode && isClientTimedOut())
+      {
+        currentState = RECONNECTING;
+        break;
+      }
+
       // no need to debounce
-      if (startJustPressed) // 8-5, CHANGE TO PAUSE IF THIS DOESNT WORK
+      if (startJustPressed || clientPauseJustPressed) // 8-5, CHANGE TO PAUSE IF THIS DOESNT WORK
       {
         // pauseButtonReleased = false;
         currentState = PLAYING;
       }
+      break;
+
+    case RECONNECTING:
+      // TODO: drawReconnecting();
+      if (gotClientPacket)
+      {
+        Serial.println("client reconnected");
+        currentState = PAUSED;
+      }
+      // let the host kill the game
+      // TODO: trigger this on a timeout?
+      else if (startJustPressed)
+      {
+        stopHostNetwork(udp);
+        hostNetworkStarted = false;
+        resetGame();
+        currentState = MODE_SELECT;
+      }
+
       break;
 
     case SCORE:          // S6
@@ -224,10 +342,17 @@ void loop()
       }
       break;
     }
-  }
-}
+    unsigned long t2 = millis();
+    broadcastIfConnected();
+    unsigned long t3 = millis();
 
-void initWifi()
-{
-  // TODO
+    if (inWiFiMode && hostNetworkStarted)
+    {
+      Serial.print("poll: ");
+      Serial.print(t1 - t0);
+      Serial.print(" ms | send: ");
+      Serial.print(t3 - t2);
+      Serial.println(" ms");
+    }
+  }
 }

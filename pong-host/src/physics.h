@@ -13,7 +13,8 @@ enum GameState
     PLAYING = 5,
     SCORE = 6,
     GAME_OVER = 7,
-    PAUSED = 8
+    PAUSED = 8,
+    RECONNECTING = 9
 };
 
 extern volatile GameState currentState;
