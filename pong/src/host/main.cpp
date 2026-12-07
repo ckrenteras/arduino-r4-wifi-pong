@@ -271,7 +271,7 @@ void loop()
       break;
 
     case SERVE: // S4
-      drawServe(score1, score2, paddle1Y, paddle2Y);
+      drawServe(paddle1Y, paddle2Y);
 
       if (inWiFiMode && isClientTimedOut())
       {
@@ -303,7 +303,7 @@ void loop()
         break;
       }
 
-      drawPlaying(paddle1Y, paddle2Y, ballX, ballY);
+      drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY);
 
       if (startJustPressed || clientPauseJustPressed) // 5-8, CHANGE TO PAUSE IF THIS DOESNT WORK
       {

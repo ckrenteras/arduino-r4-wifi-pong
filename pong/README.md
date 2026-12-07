@@ -13,6 +13,7 @@ to do:
 - doesn't display You Won to client
 - host can't move paddle in serve (doesn't get drawn)
 - sound
+- reconnecting doesn't do anything
 
 test client instructions:
 1. flash the host onto a board

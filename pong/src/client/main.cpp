@@ -146,10 +146,10 @@ void loop()
                     drawText("Waiting for host...");
                     break;
                 case SERVE:
-                    drawServe(hostPkt.score1, hostPkt.score2, hostPkt.paddle1Y, hostPkt.paddle2Y); // maybe draw paddle locally
+                    drawServe(hostPkt.paddle1Y, hostPkt.paddle2Y); // maybe draw paddle locally
                     break;
                 case PLAYING:
-                    drawPlaying(hostPkt.paddle1Y, hostPkt.paddle2Y, hostPkt.ballX, hostPkt.ballY); // maybe draw paddle locally
+                    drawPlaying(hostPkt.score1, hostPkt.score2, hostPkt.paddle1Y, hostPkt.paddle2Y, hostPkt.ballX, hostPkt.ballY); // maybe draw paddle locally
                     break;
                 case PAUSED:
                     drawText("Paused");

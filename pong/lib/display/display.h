@@ -16,6 +16,6 @@ void drawSelectedMode(bool inWiFiMode);
 void drawMenu();
 void drawSelectedSpeed(int speedMode);
 void drawText(char *text);
-void drawServe(int score1, int score2, int paddle1Y, int paddle2Y);
-void drawPlaying(int paddle1Y, int paddle2Y, int ballX, int ballY);
+void drawServe(int paddle1Y, int paddle2Y);
+void drawPlaying(int score1, int score2, int paddle1Y, int paddle2Y, int ballX, int ballY);
 void clearScreen();
