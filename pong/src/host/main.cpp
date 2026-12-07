@@ -10,6 +10,7 @@
 #include "secrets.h"
 #include "wifi.h"
 #include "watchdog.h"
+#include "sound.h"
 
 constexpr int START_BTN = 2;
 // constexpr int PAUSE_BTN = 3;
@@ -78,6 +79,7 @@ void setup()
 {
   Serial.begin(115200);
 
+  initSound();
   petWDT();
 
   initDisplay();
@@ -377,6 +379,7 @@ void loop()
       if (score1 >= win) // 6-7a
       {
         clearScreen();
+        playSound(SOUND_WIN);
         hostWon = 1;
         currentState = GAME_OVER;
         break;
@@ -384,6 +387,7 @@ void loop()
       else if (score2 >= win) // 6-7b
       {
         clearScreen();
+        playSound(SOUND_LOSE);
         hostWon = 0;
         currentState = GAME_OVER;
         break;

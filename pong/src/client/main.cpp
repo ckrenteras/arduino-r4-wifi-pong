@@ -8,6 +8,7 @@
 #include "secrets.h"
 #include "wifi.h"
 #include "watchdog.h"
+#include "sound.h"
 
 constexpr int START_BTN = 2;
 constexpr int POT_PIN = A1;
@@ -56,6 +57,7 @@ static void broadcastIfConnected()
 void setup()
 {
     Serial.begin(115200);
+    initSound();
     petWDT();
     initDisplay();
     pinMode(START_BTN, INPUT_PULLUP); // active-low!

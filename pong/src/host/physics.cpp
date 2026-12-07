@@ -1,4 +1,5 @@
 #include "physics.h"
+#include "sound.h"
 
 static constexpr float START_SPEED[3] = {0.5f, 1.0f, 1.5f};
 int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
@@ -40,6 +41,7 @@ void prepServe()
 // inline so that we eliminate function call overhead
 static inline void processPaddleHit(float hitPaddleY, float xDir)
 {
+    playSound(SOUND_PADDLE);
     ++rallyCount;
     // confirm 7.0 pixels per 5ms is the velocity limit?
     if (((rallyCount & 0b111) == 0b101) && currentSpeed < 7.0f)
