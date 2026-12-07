@@ -34,6 +34,13 @@ bool hostNetworkStarted = false;
 uint8_t lastClientPause = 0;
 uint16_t hostSeq = 0;
 
+// from display
+static int lastDrawnState = -1;
+static int lastDrawnWiFiMode = -1;  // -1 = never, 0 = local, 1 = wifi
+static int lastDrawnSpeedMode = -1; // -1 = never, 0 = slow, 1 = medium, 2 = fast
+static bool hostWon = 0;
+static bool clear = 0;
+
 int win = 11; // TODO: let user change this
 
 // DIAGNOSTICS
@@ -62,6 +69,7 @@ static void broadcastIfConnected()
   pkt.ballX = static_cast<int16_t>(ballX);
   pkt.ballY = static_cast<int16_t>(ballY);
   pkt.soundEvent = 0; // change later
+  pkt.hostWon_clear = static_cast<uint8_t>((hostWon << 1) | clear);
 
   sendHostState(udp, pkt);
 }
@@ -148,14 +156,29 @@ void loop()
     {
     case INIT: // S0
       // 0-1
-      // Serial.println("hi");
       resetGame();
-      resetMenuDrawStates();
+
+      lastDrawnWiFiMode = -1;
+      lastDrawnSpeedMode = -1;
+      clear = 0;
+
       currentState = MODE_SELECT;
       break;
 
     case MODE_SELECT: // S1
-      drawModeSelect();
+      if (lastDrawnState != MODE_SELECT)
+      {
+        drawModeSelect();
+        lastDrawnState = MODE_SELECT;
+        lastDrawnWiFiMode = -1; // force draw the block below
+      }
+
+      if (lastDrawnWiFiMode != (int)inWiFiMode)
+      {
+        drawSelectedMode(inWiFiMode);
+        lastDrawnWiFiMode = (int)inWiFiMode;
+      }
+
       // Serial.println(p1Analog);
       if (p1Analog < 2000) // 1-1a
       {
@@ -169,6 +192,7 @@ void loop()
       if (startJustPressed) // 1-2 or 1-3
       {
         clearScreen();
+        clear = 1;
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
         currentState = inWiFiMode ? WAIT_CONNECT : MENU; // this is kind of the guard for 1-2 vs. 1-3
@@ -177,6 +201,8 @@ void loop()
       break;
 
     case WAIT_CONNECT: // S2
+      drawText("Connecting...");
+
       if (!hostNetworkStarted)
       {
         if (startHostNetwork(ssid, password, udp, UDP_PORT))
@@ -187,21 +213,26 @@ void loop()
         }
         else
         {
+          clearScreen();
+          clear = 1;
           // indicate to user that connection failed?
           currentState = MODE_SELECT;
           break;
         }
       }
 
-      // TODO: drawWaitConnect()
       if (gotClientPacket)
       {
+        clearScreen();
+        clear = 1;
         Serial.println("client connected");
         currentState = MENU;
       }
       // let user press button to go back to MODE_SELECT
       else if (startJustPressed)
       {
+        clearScreen();
+        clear = 1;
         stopHostNetwork(udp);
         hostNetworkStarted = false;
         currentState = MODE_SELECT;
@@ -209,7 +240,18 @@ void loop()
       break;
 
     case MENU: // S3
-      drawMenu();
+      if (lastDrawnState != MENU)
+      {
+        drawMenu();
+        lastDrawnState = MENU;
+      }
+
+      if (lastDrawnSpeedMode != speedMode)
+      {
+        drawSelectedSpeed(speedMode);
+        lastDrawnSpeedMode = (int)speedMode;
+      }
+
       // TODO: let user pick winning score
       // 1365 = 4095 / 3
       if (p1Analog < 1365)
@@ -228,6 +270,7 @@ void loop()
       if (startJustPressed) // 3-4
       {
         clearScreen();
+        clear = 1;
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
         currentState = SERVE;
@@ -235,10 +278,12 @@ void loop()
       break;
 
     case SERVE: // S4
-      // what to draw?
+      drawServe(score1, score2, paddle1Y, paddle2Y);
 
       if (inWiFiMode && isClientTimedOut())
       {
+        clearScreen();
+        clear = 1;
         currentState = RECONNECTING;
         break;
       }
@@ -251,7 +296,6 @@ void loop()
 
       if (millis() - serveTimer >= 2000) // 4-5
       {
-        clearScreen();
         serveTimer = 0;
         currentState = PLAYING;
       }
@@ -262,15 +306,18 @@ void loop()
     case PLAYING: // S5
       if (inWiFiMode && isClientTimedOut())
       {
+        clearScreen();
+        clear = 1;
         currentState = RECONNECTING;
         break;
       }
 
-      drawPlaying();
+      drawPlaying(paddle1Y, paddle2Y, ballX, ballY);
 
       if (startJustPressed || clientPauseJustPressed) // 5-8, CHANGE TO PAUSE IF THIS DOESNT WORK
       {
         clearScreen();
+        clear = 1;
         // pauseButtonReleased = false;
         currentState = PAUSED;
         break;
@@ -286,7 +333,6 @@ void loop()
         {
           ++score2;
         }
-        clearScreen();
         pointWinner = 0;
         currentState = SCORE;
       }
@@ -294,8 +340,11 @@ void loop()
       break;
 
     case PAUSED: // S8
+      drawText("Paused");
       if (inWiFiMode && isClientTimedOut())
       {
+        clearScreen();
+        clear = 1;
         currentState = RECONNECTING;
         break;
       }
@@ -304,15 +353,19 @@ void loop()
       if (startJustPressed || clientPauseJustPressed) // 8-5, CHANGE TO PAUSE IF THIS DOESNT WORK
       {
         clearScreen();
+        clear = 1;
         // pauseButtonReleased = false;
         currentState = PLAYING;
       }
       break;
 
     case RECONNECTING:
-      // TODO: drawReconnecting();
+      drawText("Reconnecting...");
+
       if (gotClientPacket)
       {
+        clearScreen();
+        clear = 1;
         Serial.println("client reconnected");
         currentState = PAUSED;
       }
@@ -320,6 +373,8 @@ void loop()
       // TODO: trigger this on a timeout?
       else if (startJustPressed)
       {
+        clearScreen();
+        clear = 1;
         stopHostNetwork(udp);
         hostNetworkStarted = false;
         resetGame();
@@ -332,29 +387,39 @@ void loop()
       if (score1 >= win) // 6-7a
       {
         clearScreen();
-        // TODO: display player 1 win
+        clear = 1;
+        hostWon = 1;
         currentState = GAME_OVER;
         break;
       }
       else if (score2 >= win) // 6-7b
       {
         clearScreen();
-        // TODO: display player 2 win
+        clear = 1;
+        hostWon = 0;
         currentState = GAME_OVER;
         break;
       }
       else // 6-4
       {
-        clearScreen();
         currentState = SERVE;
       }
       break;
 
     case GAME_OVER: // S7
-      // don't display anything, use whatever SCORE put on the display
+      if (hostWon)
+      {
+        drawText("You won!");
+      }
+      else
+      {
+        drawText("You lost :(");
+      }
+
       if (startJustPressed)
       {
         clearScreen();
+        clear = 1;
         // startButtonReleased = false;
         resetGame();
         currentState = MENU;

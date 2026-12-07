@@ -1,0 +1,215 @@
+#include <Arduino.h>
+#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ST7735.h>
+#include <WiFiS3.h>
+#include <WiFiUdp.h>
+#include "display.h"
+#include "secrets.h"
+#include "wifi.h"
+
+constexpr int START_BTN = 2;
+constexpr int POT_PIN = A1;
+
+HostPacket hostPkt{};
+
+unsigned long lastDrawnFrame;
+constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
+bool lastStartState = HIGH;
+
+WiFiUDP udp;
+const char *ssid = WIFI_SSID;
+const char *password = WIFI_PASSWORD;
+int num_host_attempts;
+
+bool clientNetworkStarted = false;
+uint16_t clientSeq = 0;
+
+enum ClientState : uint8_t
+{
+    C_INIT = 0,
+    C_MENU = 1,
+    C_CONNECTING = 2,
+    C_LISTENING = 3,
+};
+
+volatile ClientState currentState = C_INIT;
+volatile int paddleY = 0;
+
+static void broadcastIfConnected()
+{
+    if (!clientNetworkStarted)
+    {
+        return;
+    }
+
+    ClientPacket pkt{};
+    pkt.seq = ++clientSeq;
+    pkt.paddleY = static_cast<uint8_t>(paddleY);
+    sendClientData(udp, pkt); // think this can be identical to sendHostState
+}
+
+void setup()
+{
+    Serial.begin(115200);
+    initDisplay();
+    pinMode(START_BTN, INPUT_PULLUP); // active-low!
+    // pinMode(PAUSE_BTN, INPUT_PULLUP);
+    analogWriteResolution(12);
+    analogReadResolution(12);
+}
+
+void loop()
+{
+    if (millis() - lastDrawnFrame >= FRAME_DELAY)
+    {
+        paddleY = analogRead(POT_PIN);
+        paddleY = map(paddleY, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
+
+        lastDrawnFrame = millis();
+        bool gotHostPacket = false;
+
+        bool currentStartState = digitalRead(START_BTN);
+        // bool currentPauseState = digitalRead(PAUSE_BTN);
+        bool startJustPressed = (lastStartState == HIGH && currentStartState == LOW);
+
+        lastStartState = currentStartState;
+
+        // unsigned long tPollStart = millis();
+        if (clientNetworkStarted)
+        {
+            bool acceptAnySeq = (currentState == C_CONNECTING); // ?
+            gotHostPacket = pollHostPacket(udp, hostPkt, acceptAnySeq);
+        }
+
+        // unsigned long tPollEnd = millis();
+        // unsigned long tDrawStart = millis();
+
+        switch (currentState)
+        {
+
+        case C_INIT: // S0
+            // 0-1
+            //  TODO: client reset
+            initDisplay();
+            currentState = C_MENU;
+            break;
+        case C_MENU:                           // S1
+            drawText("Press button to start"); // TODO
+            if (startJustPressed)
+            { // 1-2
+                clearScreen();
+                currentState = C_CONNECTING;
+            }
+            break;
+        case C_CONNECTING: // S2
+                           // should be here while host is in init, mode select, wait connect
+            drawText("Connecting...");
+            if (!clientNetworkStarted)
+            {
+                if (startClientNetwork(ssid, password, udp, UDP_PORT))
+                {
+                    clientNetworkStarted = true;
+                    clientSeq = 0;
+                }
+
+                else
+                { // 2-1
+                    // indicate to user that connection failed?
+                    currentState = C_MENU;
+                    break;
+                }
+            }
+            if (gotHostPacket)
+            { // 2-3
+                Serial.println("Connected");
+                currentState = C_LISTENING;
+                break;
+            }
+            break;
+        case C_LISTENING: // S3
+            if (isHostTimedOut())
+            { // 3-2
+                currentState = C_CONNECTING;
+                break;
+            }
+            else
+            { // 2-2
+                if (hostPkt.hostWon_clear & 0b00000001)
+                {
+                    clearScreen();
+                }
+                switch (hostPkt.state)
+                {
+                case MENU:
+                    drawText("Waiting for host...");
+                    break;
+                case SERVE:
+                    drawServe(hostPkt.score1, hostPkt.score2, hostPkt.paddle1Y, hostPkt.paddle2Y); // maybe draw paddle locally
+                    break;
+                case PLAYING:
+                    drawPlaying(hostPkt.paddle1Y, hostPkt.paddle2Y, hostPkt.ballX, hostPkt.ballY); // maybe draw paddle locally
+                    break;
+                case PAUSED:
+                    drawText("Paused");
+                    break;
+                case GAME_OVER:
+                    if (hostPkt.hostWon_clear & 0b00000010) // does this work
+                    {
+                        drawText("You lost :(");
+                    }
+                    else
+                    {
+                        drawText("You won!");
+                    }
+                    break;
+                default:
+                    break;
+                }
+            }
+        }
+        // unsigned long tDrawEnd = millis();
+        // unsigned long tSendStart = millis();
+        broadcastIfConnected();
+        // unsigned long tSendEnd = millis();
+
+        // unsigned long frameMs = tSendEnd - frameStart;
+        // totalPollMs += (tPollEnd - tPollStart);
+        // totalDrawMs += (tDrawEnd - tDrawStart);
+        // totalSendMs += (tSendEnd - tSendStart);
+        // if (frameMs > maxFrameMs)
+        // {
+        //     maxFrameMs = frameMs;
+        // }
+        // ++frameCount;
+
+        // // Report once per second
+        // if (fpsWindowStart == 0)
+        // {
+        //     fpsWindowStart = frameStart;
+        // }
+        // unsigned long windowElapsed = tSendEnd - fpsWindowStart;
+        // if (windowElapsed >= 1000)
+        // {
+        //     float fps = (frameCount * 1000.0f) / windowElapsed;
+        //     Serial.print("FPS: ");
+        //     Serial.print(fps, 1);
+        //     Serial.print(" | avg(ms) poll=");
+        //     Serial.print(totalPollMs / frameCount);
+        //     Serial.print(" draw=");
+        //     Serial.print(totalDrawMs / frameCount);
+        //     Serial.print(" send=");
+        //     Serial.print(totalSendMs / frameCount);
+        //     Serial.print(" | maxFrame=");
+        //     Serial.print(maxFrameMs);
+        //     Serial.println(" ms");
+
+        //     fpsWindowStart = tSendEnd;
+        //     frameCount = 0;
+        //     totalPollMs = 0;
+        //     totalDrawMs = 0;
+        //     totalSendMs = 0;
+        //     maxFrameMs = 0;
+        // }
+    }
+}

@@ -33,6 +33,7 @@ struct __attribute__((packed)) ClientPacket
     uint8_t pauseBtn; // 0 = released, 1 = pressed
 };
 
+// TODO: compress
 struct __attribute__((packed)) HostPacket
 {
     uint16_t seq;
@@ -45,7 +46,8 @@ struct __attribute__((packed)) HostPacket
     int16_t ballX;
     int16_t ballY;
     uint8_t soundEvent; // 0 = no sound
+    uint8_t hostWon_clear;
 };
 
 static_assert(sizeof(ClientPacket) == 4, "ClientPacket must be 4 bytes");
-static_assert(sizeof(HostPacket) == 13, "HostPacket must be 13 bytes");
+static_assert(sizeof(HostPacket) == 14, "HostPacket must be 14 bytes");

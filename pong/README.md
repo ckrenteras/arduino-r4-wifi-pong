@@ -5,7 +5,7 @@ button: 2
 pot: A1
 
 display to do:
-- change entering state, what do we draw (don't just clear maybe just remove)
+- fix where we clear screen
 
 test client instructions:
 1. flash the host onto a board
