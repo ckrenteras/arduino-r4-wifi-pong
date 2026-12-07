@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <WiFiS3.h>
 #include "wifi.h"
+#include "watchdog.h"
 
 static bool clientConnected = false;
 static IPAddress clientIP;
@@ -22,6 +23,7 @@ bool startHostNetwork(const char *ssid, const char *password, WiFiUDP &udp, uint
     lastPacketMs = 0;
     for (int i = 0; i < MAX_HOST_ATTEMPTS; i++)
     {
+        petWDT(); // pet the watchdog to prevent reset while waiting for IP
         if (!accessPointReady)
         {
             accessPointReady = startAccessPoint(ssid, password);

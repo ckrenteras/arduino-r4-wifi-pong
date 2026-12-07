@@ -7,6 +7,7 @@
 #include "display.h"
 #include "secrets.h"
 #include "wifi.h"
+#include "watchdog.h"
 
 constexpr int START_BTN = 2;
 constexpr int POT_PIN = A1;
@@ -55,6 +56,7 @@ static void broadcastIfConnected()
 void setup()
 {
     Serial.begin(115200);
+    petWDT();
     initDisplay();
     pinMode(START_BTN, INPUT_PULLUP); // active-low!
     // pinMode(PAUSE_BTN, INPUT_PULLUP);
@@ -216,4 +218,5 @@ void loop()
         //     maxFrameMs = 0;
         // }
     }
+    petWDT();
 }
