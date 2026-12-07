@@ -25,6 +25,7 @@ int num_host_attempts;
 
 bool clientNetworkStarted = false;
 uint16_t clientSeq = 0;
+bool startJustPressed = 0;
 
 enum ClientState : uint8_t
 {
@@ -47,6 +48,7 @@ static void broadcastIfConnected()
     ClientPacket pkt{};
     pkt.seq = ++clientSeq;
     pkt.paddleY = static_cast<uint8_t>(paddleY);
+    pkt.pauseBtn = startJustPressed;
     sendClientData(udp, pkt); // think this can be identical to sendHostState
 }
 
@@ -72,7 +74,7 @@ void loop()
 
         bool currentStartState = digitalRead(START_BTN);
         // bool currentPauseState = digitalRead(PAUSE_BTN);
-        bool startJustPressed = (lastStartState == HIGH && currentStartState == LOW);
+        startJustPressed = (lastStartState == HIGH && currentStartState == LOW);
 
         lastStartState = currentStartState;
 
