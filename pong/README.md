@@ -4,8 +4,15 @@ Hardware Connections:
 button: 2
 pot: A1
 
-display to do:
-- fix where we clear screen
+to do: 
+- host paddle initializes wrong 
+- client pause doesn't work
+- eating the line/score
+- unpause starts blank
+- game over first press the menu doesn't work
+- doesn't display You Won to client
+- host can't move paddle in serve (doesn't get drawn)
+- sound
 
 test client instructions:
 1. flash the host onto a board

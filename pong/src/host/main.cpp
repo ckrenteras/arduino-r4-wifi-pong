@@ -39,7 +39,6 @@ static int lastDrawnState = -1;
 static int lastDrawnWiFiMode = -1;  // -1 = never, 0 = local, 1 = wifi
 static int lastDrawnSpeedMode = -1; // -1 = never, 0 = slow, 1 = medium, 2 = fast
 static bool hostWon = 0;
-static bool clear = 0;
 
 int win = 11; // TODO: let user change this
 
@@ -69,7 +68,7 @@ static void broadcastIfConnected()
   pkt.ballX = static_cast<int16_t>(ballX);
   pkt.ballY = static_cast<int16_t>(ballY);
   pkt.soundEvent = 0; // change later
-  pkt.hostWon_clear = static_cast<uint8_t>((hostWon << 1) | clear);
+  pkt.hostWon = static_cast<uint8_t>(hostWon);
 
   sendHostState(udp, pkt);
 }
@@ -160,7 +159,6 @@ void loop()
 
       lastDrawnWiFiMode = -1;
       lastDrawnSpeedMode = -1;
-      clear = 0;
 
       currentState = MODE_SELECT;
       break;
@@ -192,7 +190,6 @@ void loop()
       if (startJustPressed) // 1-2 or 1-3
       {
         clearScreen();
-        clear = 1;
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
         currentState = inWiFiMode ? WAIT_CONNECT : MENU; // this is kind of the guard for 1-2 vs. 1-3
@@ -214,7 +211,6 @@ void loop()
         else
         {
           clearScreen();
-          clear = 1;
           // indicate to user that connection failed?
           currentState = MODE_SELECT;
           break;
@@ -224,7 +220,6 @@ void loop()
       if (gotClientPacket)
       {
         clearScreen();
-        clear = 1;
         Serial.println("client connected");
         currentState = MENU;
       }
@@ -232,7 +227,6 @@ void loop()
       else if (startJustPressed)
       {
         clearScreen();
-        clear = 1;
         stopHostNetwork(udp);
         hostNetworkStarted = false;
         currentState = MODE_SELECT;
@@ -270,7 +264,6 @@ void loop()
       if (startJustPressed) // 3-4
       {
         clearScreen();
-        clear = 1;
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
         currentState = SERVE;
@@ -283,7 +276,6 @@ void loop()
       if (inWiFiMode && isClientTimedOut())
       {
         clearScreen();
-        clear = 1;
         currentState = RECONNECTING;
         break;
       }
@@ -307,7 +299,6 @@ void loop()
       if (inWiFiMode && isClientTimedOut())
       {
         clearScreen();
-        clear = 1;
         currentState = RECONNECTING;
         break;
       }
@@ -317,7 +308,6 @@ void loop()
       if (startJustPressed || clientPauseJustPressed) // 5-8, CHANGE TO PAUSE IF THIS DOESNT WORK
       {
         clearScreen();
-        clear = 1;
         // pauseButtonReleased = false;
         currentState = PAUSED;
         break;
@@ -344,7 +334,6 @@ void loop()
       if (inWiFiMode && isClientTimedOut())
       {
         clearScreen();
-        clear = 1;
         currentState = RECONNECTING;
         break;
       }
@@ -353,7 +342,6 @@ void loop()
       if (startJustPressed || clientPauseJustPressed) // 8-5, CHANGE TO PAUSE IF THIS DOESNT WORK
       {
         clearScreen();
-        clear = 1;
         // pauseButtonReleased = false;
         currentState = PLAYING;
       }
@@ -365,7 +353,6 @@ void loop()
       if (gotClientPacket)
       {
         clearScreen();
-        clear = 1;
         Serial.println("client reconnected");
         currentState = PAUSED;
       }
@@ -374,7 +361,6 @@ void loop()
       else if (startJustPressed)
       {
         clearScreen();
-        clear = 1;
         stopHostNetwork(udp);
         hostNetworkStarted = false;
         resetGame();
@@ -387,7 +373,6 @@ void loop()
       if (score1 >= win) // 6-7a
       {
         clearScreen();
-        clear = 1;
         hostWon = 1;
         currentState = GAME_OVER;
         break;
@@ -395,7 +380,6 @@ void loop()
       else if (score2 >= win) // 6-7b
       {
         clearScreen();
-        clear = 1;
         hostWon = 0;
         currentState = GAME_OVER;
         break;
@@ -419,7 +403,6 @@ void loop()
       if (startJustPressed)
       {
         clearScreen();
-        clear = 1;
         // startButtonReleased = false;
         resetGame();
         currentState = MENU;

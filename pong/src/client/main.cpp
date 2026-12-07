@@ -16,6 +16,7 @@ HostPacket hostPkt{};
 unsigned long lastDrawnFrame;
 constexpr int FRAME_DELAY = 33; // 33 millis per frame -> ~30 FPS
 bool lastStartState = HIGH;
+static int lastGameState = -1;
 
 WiFiUDP udp;
 const char *ssid = WIFI_SSID;
@@ -135,7 +136,7 @@ void loop()
             }
             else
             { // 2-2
-                if (hostPkt.hostWon_clear & 0b00000001)
+                if (lastGameState != hostPkt.state && !(lastGameState == SERVE && hostPkt.state == PLAYING) && !(lastGameState == PLAYING && hostPkt.state == SERVE))
                 {
                     clearScreen();
                 }
@@ -154,7 +155,7 @@ void loop()
                     drawText("Paused");
                     break;
                 case GAME_OVER:
-                    if (hostPkt.hostWon_clear & 0b00000010) // does this work
+                    if (hostPkt.hostWon)
                     {
                         drawText("You lost :(");
                     }
@@ -166,6 +167,7 @@ void loop()
                 default:
                     break;
                 }
+                lastGameState = hostPkt.state;
             }
         }
         // unsigned long tDrawEnd = millis();

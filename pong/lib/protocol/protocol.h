@@ -46,7 +46,7 @@ struct __attribute__((packed)) HostPacket
     int16_t ballX;
     int16_t ballY;
     uint8_t soundEvent; // 0 = no sound
-    uint8_t hostWon_clear;
+    uint8_t hostWon;
 };
 
 static_assert(sizeof(ClientPacket) == 4, "ClientPacket must be 4 bytes");
