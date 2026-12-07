@@ -58,6 +58,7 @@ void setup()
 {
     Serial.begin(115200);
     initSound();
+    initWDT();
     petWDT();
     initDisplay();
     pinMode(START_BTN, INPUT_PULLUP); // active-low!
