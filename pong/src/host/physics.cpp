@@ -1,11 +1,11 @@
 #include "physics.h"
-#include "sound.h"
 
 static constexpr float START_SPEED[3] = {0.5f, 1.0f, 1.5f};
 int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
 
 volatile int p1Analog = 0, p2Analog = 0;
 extern volatile bool inWiFiMode;
+// extern volatile SoundType clientSound;
 int score1 = 0, score2 = 0;
 volatile int pointWinner = 0;
 volatile float ballX = 0.0f, ballY = 0.0f;
@@ -13,6 +13,8 @@ static volatile float ballXVelocity = 0.0f, ballYVelocity = 0.0f;
 volatile int paddle1Y = 0, paddle2Y = 0;
 static volatile int rallyCount = 0;
 static volatile float currentSpeed = 0.0f, currentMaxY = 0.0f;
+
+volatile int paddleHitCount = 0; // for sound
 
 void resetGame()
 {
@@ -40,6 +42,7 @@ void prepServe()
 static inline void processPaddleHit(float hitPaddleY, float xDir)
 {
     playSound(SOUND_PADDLE);
+    ++paddleHitCount;
     ++rallyCount;
     // confirm 7.0 pixels per 5ms is the velocity limit?
     if (((rallyCount & 0b111) == 0b101) && currentSpeed < 7.0f)
@@ -86,6 +89,7 @@ static inline void processPaddleHit(float hitPaddleY, float xDir)
 
 static void checkCollisions()
 {
+    // clientSound = SOUND_NONE;
     // top and bottom walls
     if (ballY <= 0)
     {
@@ -147,7 +151,8 @@ void updatePhysics(timer_callback_args_t *arg)
         {
             paddle2Y = map(p2Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
         }
-        if (currentState == PLAYING) {
+        if (currentState == PLAYING)
+        {
             ballX += ballXVelocity;
             ballY += ballYVelocity;
             checkCollisions();

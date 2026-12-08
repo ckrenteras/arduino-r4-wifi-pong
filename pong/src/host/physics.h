@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <FspTimer.h>
 #include "protocol.h"
+#include "sound.h"
 extern volatile GameState currentState;
 
 constexpr int P1_POT_PIN = A1;
@@ -12,6 +13,7 @@ extern int speedMode; // 0 = slow, 1 = medium, 2 = fast
 
 extern volatile int p1Analog, p2Analog;
 extern volatile bool inWiFiMode;
+extern volatile int paddleHitCount;
 
 extern int score1, score2;
 extern volatile int pointWinner;

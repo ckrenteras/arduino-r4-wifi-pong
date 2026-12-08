@@ -73,7 +73,20 @@ static void broadcastIfConnected()
   pkt.paddle2Y = static_cast<uint8_t>(paddle2Y);
   pkt.ballX = static_cast<int16_t>(ballX);
   pkt.ballY = static_cast<int16_t>(ballY);
-  pkt.soundEvent = 0; // change later
+
+  static int lastSentHitCount = 0; // persists across calls
+  int hits = paddleHitCount;       // read once for atomicity
+
+  if (hits != lastSentHitCount)
+  {
+    pkt.soundEvent = static_cast<uint8_t>(SOUND_PADDLE);
+    lastSentHitCount = hits;
+  }
+  else
+  {
+    pkt.soundEvent = static_cast<uint8_t>(SOUND_NONE);
+  }
+
   pkt.hostWon = static_cast<uint8_t>(hostWon);
 
   sendHostState(udp, pkt);
@@ -172,6 +185,7 @@ void loop()
       beforePause = -1;
       lastDrawnWiFiMode = -1;
       lastDrawnSpeedMode = -1;
+      // clientSound = SOUND_NONE;
       currentState = MODE_SELECT;
       break;
 
@@ -455,6 +469,7 @@ void loop()
         clearScreen();
         drawText("You won! (V) (;,,;) (V)");
         playSound(SOUND_WIN);
+        // clientSound = SOUND_LOSE;
         hostWon = 1;
         currentState = GAME_OVER;
         break;
@@ -464,6 +479,7 @@ void loop()
         clearScreen();
         drawText("You lose :(");
         playSound(SOUND_LOSE);
+        // clientSound = SOUND_WIN;
         hostWon = 0;
         currentState = GAME_OVER;
         break;
@@ -479,7 +495,8 @@ void loop()
       }
       break;
 
-    case GAME_OVER:         // S7
+    case GAME_OVER: // S7
+      // clientSound = SOUND_NONE;
       if (startJustPressed) // 7-3
       {
         clearScreen();

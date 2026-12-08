@@ -88,11 +88,15 @@ void loop()
         {
             bool acceptAnySeq = (currentState == C_CONNECTING); // ?
             gotHostPacket = pollHostPacket(udp, hostPkt, acceptAnySeq);
+            if (gotHostPacket && hostPkt.soundEvent == SOUND_PADDLE)
+            {
+                // receipt of win/lose sound events are discarded; checked in C_LISTENING instead
+                playSound(SOUND_PADDLE);
+            }
         }
 
         // unsigned long tPollEnd = millis();
         // unsigned long tDrawStart = millis();
-
         switch (currentState)
         {
 
@@ -162,6 +166,10 @@ void loop()
                     drawText("Paused");
                     break;
                 case GAME_OVER:
+                    if (lastGameState != GAME_OVER)
+                    {
+                        playSound(hostPkt.hostWon ? SOUND_LOSE : SOUND_WIN);
+                    }
                     if (hostPkt.hostWon)
                     {
                         drawText("You lost :(");
