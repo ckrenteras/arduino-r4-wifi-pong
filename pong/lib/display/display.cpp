@@ -46,7 +46,6 @@ void drawSelectedMode(bool inWiFiMode)
 void drawMenu()
 {
     // refactor copied code later
-    screen.fillScreen(ST77XX_BLACK);
     screen.setTextSize(2);
     screen.setTextColor(ST77XX_WHITE);
     screen.setCursor(56, 15);

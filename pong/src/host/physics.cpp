@@ -18,8 +18,6 @@ void resetGame()
 {
     score1 = 0;
     score2 = 0;
-    paddle1Y = SCREEN_HEIGHT / 2 - PADDLE_HEIGHT / 2;
-    paddle2Y = SCREEN_HEIGHT / 2 - PADDLE_HEIGHT / 2;
     prepServe();
 }
 

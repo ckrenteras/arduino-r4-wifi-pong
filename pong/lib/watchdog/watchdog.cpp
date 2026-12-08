@@ -1,5 +1,5 @@
 #include <Arduino.h>
-#include "wdt.h"
+#include "watchdog.h"
 
 
 void initWDT(){
