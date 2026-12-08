@@ -41,6 +41,7 @@ static int lastDrawnState = -1;
 static int lastDrawnWiFiMode = -1;  // -1 = never, 0 = local, 1 = wifi
 static int lastDrawnSpeedMode = -1; // -1 = never, 0 = slow, 1 = medium, 2 = fast
 static bool hostWon = 0;
+static bool drawFull = true;
 
 int win = 11; // TODO: let user change this
 
@@ -88,6 +89,7 @@ static void broadcastIfConnected()
   }
 
   pkt.hostWon = static_cast<uint8_t>(hostWon);
+  pkt.drawFull = static_cast<uint8_t>(drawFull);
 
   sendHostState(udp, pkt);
 }
@@ -333,7 +335,8 @@ void loop()
       else if (millis() - serveTimer >= 2000) // 4-5
       {
         serveTimer = 0;
-        drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY);
+        drawFull = false;
+        drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, drawFull);
         currentState = PLAYING;
         break;
       }
@@ -382,7 +385,8 @@ void loop()
       }
       else
       { // t5-5
-        drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY);
+        drawFull - false;
+        drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, drawFull);
         break;
       }
       break;
@@ -403,7 +407,8 @@ void loop()
         if ((beforePause == PLAYING))
         { // t8-5
           clearScreen();
-          drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, true);
+          drawFull = true;
+          drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, drawFull);
           // pauseButtonReleased = false;
           currentState = PLAYING;
           break;
@@ -435,7 +440,8 @@ void loop()
         else if (beforeReconnect == PLAYING)
         { // t9-5
           clearScreen();
-          drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, true);
+          drawFull = true;
+          drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, drawFull);
           currentState = PLAYING;
           break;
         }
