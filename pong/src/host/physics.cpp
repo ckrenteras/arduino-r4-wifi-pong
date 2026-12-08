@@ -139,7 +139,7 @@ void updatePhysics(timer_callback_args_t *arg)
         p2Analog = analogRead(P2_POT_PIN);
     }
 
-    if (currentState == PLAYING && pointWinner == 0)
+    if (((currentState == PLAYING) || (currentState == SERVE)) && pointWinner == 0)
     {
         // TODO: add some "weight" to the paddle so you can't just put it wherever you want?
         paddle1Y = map(p1Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
@@ -147,8 +147,10 @@ void updatePhysics(timer_callback_args_t *arg)
         {
             paddle2Y = map(p2Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
         }
-        ballX += ballXVelocity;
-        ballY += ballYVelocity;
-        checkCollisions();
+        if (currentState == PLAYING) {
+            ballX += ballXVelocity;
+            ballY += ballYVelocity;
+            checkCollisions();
+        }
     }
 }

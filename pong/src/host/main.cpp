@@ -281,6 +281,7 @@ void loop()
         prepServe();
         // startButtonReleased = false;
         // no need to debounce, we're leaving this state
+        serveTimer = millis();
         currentState = SERVE;
         break;
       }
@@ -316,6 +317,10 @@ void loop()
         serveTimer = 0;
         drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY);
         currentState = PLAYING;
+        break;
+      }
+      else { // t4-4
+        drawServe(paddle1Y, paddle2Y);
         break;
       }
       break;
@@ -382,6 +387,7 @@ void loop()
         else if (beforePause == SERVE) { // t8-4 
           clearScreen();
           drawServe(paddle1Y, paddle2Y);
+          serveTimer = millis();
           currentState = SERVE;
           break;
         }
@@ -407,6 +413,7 @@ void loop()
         else if (beforeReconnect == SERVE) { //t9-4
           clearScreen();
           drawServe(paddle1Y, paddle2Y);
+          serveTimer = millis();
           currentState = SERVE;
           break;
         }
@@ -448,6 +455,7 @@ void loop()
       {
         drawServe(paddle1Y, paddle2Y);
         prepServe();
+        serveTimer = millis();
         currentState = SERVE;
         break;
       }
