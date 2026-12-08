@@ -5,15 +5,10 @@ button: 2
 pot: A1
 
 to do: 
-- host paddle initializes wrong 
-- client pause doesn't work
-- eating the line/score
-- unpause starts blank
-- game over first press the menu doesn't work
-- doesn't display You Won to client
-- host can't move paddle in serve (doesn't get drawn)
-- sound
+- doesn't display You Won to client(?)
+- sound(?)
 - reconnecting doesn't do anything
+- AP has to start before client tries to connect
 
 test client instructions:
 1. flash the host onto a board

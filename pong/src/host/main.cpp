@@ -195,15 +195,16 @@ void loop()
         break;
       }
 
-      else if (startJustPressed && !inWiFiMode) //1-3
+      else if (startJustPressed && !inWiFiMode) // 1-3
       {
         clearScreen();
         drawMenu();
+        lastDrawnSpeedMode = -1;
         currentState = MENU;
         break;
       }
 
-      else if ((lastDrawnWiFiMode != (int)inWiFiMode)) //1-1
+      else if ((lastDrawnWiFiMode != (int)inWiFiMode)) // 1-1
       {
         drawSelectedMode(inWiFiMode);
         lastDrawnWiFiMode = (int)inWiFiMode;
@@ -211,7 +212,7 @@ void loop()
       break;
 
     case WAIT_CONNECT: // S2
-    // state logic
+                       // state logic
       if (!hostNetworkStarted)
       {
         hostNetworkStarted = startHostNetwork(ssid, password, udp, UDP_PORT);
@@ -236,12 +237,13 @@ void loop()
         clearScreen();
         drawMenu();
         Serial.println("client connected");
+        lastDrawnSpeedMode = -1;
         currentState = MENU;
         break;
       }
       // let user press button to go back to MODE_SELECT
-      else if (startJustPressed) //t2-1b
-      { 
+      else if (startJustPressed) // t2-1b
+      {
         clearScreen();
         drawModeSelect();
         stopHostNetwork(udp);
@@ -267,7 +269,8 @@ void loop()
         speedMode = 2;
       }
 
-      if (inWiFiMode && isClientTimedOut()) { // t3-2
+      if (inWiFiMode && isClientTimedOut())
+      { // t3-2
         clearScreen();
         drawText("Connecting...");
         currentState = WAIT_CONNECT;
@@ -277,6 +280,7 @@ void loop()
       else if (startJustPressed) // t3-4
       {
         clearScreen();
+        drawScore(score1, score2);
         drawServe(paddle1Y, paddle2Y);
         prepServe();
         // startButtonReleased = false;
@@ -293,7 +297,7 @@ void loop()
       }
       break;
 
-    case SERVE: // S4
+    case SERVE:                             // S4
       if (inWiFiMode && isClientTimedOut()) // t4-9
       {
         clearScreen();
@@ -319,18 +323,21 @@ void loop()
         currentState = PLAYING;
         break;
       }
-      else { // t4-4
+      else
+      { // t4-4
         drawServe(paddle1Y, paddle2Y);
         break;
       }
       break;
 
     case PLAYING: // S5
-    // state logic
-      if (pointWinner == 1) {
+                  // state logic
+      if (pointWinner == 1)
+      {
         ++score1;
-      } 
-      else if (pointWinner == 2) {
+      }
+      else if (pointWinner == 2)
+      {
         ++score2;
       }
 
@@ -352,18 +359,21 @@ void loop()
         break;
       }
 
-      else if (pointWinner != 0) { // t5-6
+      else if (pointWinner != 0)
+      { // t5-6
         pointWinner = 0;
+        drawScore(score1, score2);
         currentState = SCORE;
         break;
       }
-      else {
+      else
+      { // t5-5
         drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY);
         break;
       }
       break;
 
-    case PAUSED: // S8
+    case PAUSED:                            // S8
       if (inWiFiMode && isClientTimedOut()) // t8-9
       {
         clearScreen();
@@ -376,16 +386,19 @@ void loop()
       // no need to debounce
       if ((startJustPressed || clientPauseJustPressed))
       {
-        if ((beforePause == PLAYING)) { // t8-5
+        if ((beforePause == PLAYING))
+        { // t8-5
           clearScreen();
-          drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY);
+          drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, true);
           // pauseButtonReleased = false;
           currentState = PLAYING;
           break;
         }
 
-        else if (beforePause == SERVE) { // t8-4 
+        else if (beforePause == SERVE)
+        { // t8-4
           clearScreen();
+          drawScore(score1, score2);
           drawServe(paddle1Y, paddle2Y);
           serveTimer = millis();
           currentState = SERVE;
@@ -395,23 +408,27 @@ void loop()
       break;
 
     case RECONNECTING: // S9
-      if (gotClientPacket) 
+      if (gotClientPacket)
       {
-        if (beforeReconnect == PAUSED) { // t9-8
+        if (beforeReconnect == PAUSED)
+        { // t9-8
           clearScreen();
           drawText("Paused");
           Serial.println("client reconnected");
           currentState = PAUSED;
           break;
         }
-        else if (beforeReconnect == PLAYING) { // t9-5
-            clearScreen();
-            drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY);
-            currentState = PLAYING;
-            break;
-        }
-        else if (beforeReconnect == SERVE) { //t9-4
+        else if (beforeReconnect == PLAYING)
+        { // t9-5
           clearScreen();
+          drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, true);
+          currentState = PLAYING;
+          break;
+        }
+        else if (beforeReconnect == SERVE)
+        { // t9-4
+          clearScreen();
+          drawScore(score1, score2);
           drawServe(paddle1Y, paddle2Y);
           serveTimer = millis();
           currentState = SERVE;
@@ -453,6 +470,7 @@ void loop()
       }
       else // 6-4
       {
+        drawScore(score1, score2);
         drawServe(paddle1Y, paddle2Y);
         prepServe();
         serveTimer = millis();
@@ -461,12 +479,14 @@ void loop()
       }
       break;
 
-    case GAME_OVER: // S7
-      if (startJustPressed)
+    case GAME_OVER:         // S7
+      if (startJustPressed) // 7-3
       {
         clearScreen();
         // startButtonReleased = false;
+        drawMenu();
         resetGame();
+        lastDrawnSpeedMode = -1;
         currentState = MENU;
         break;
       }

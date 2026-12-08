@@ -101,51 +101,74 @@ void drawServe(int paddle1Y, int paddle2Y)
     screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y, PADDLE_WIDTH, PADDLE_HEIGHT, ST77XX_WHITE);
 }
 
-void drawPlaying(int score1, int score2, int paddle1Y, int paddle2Y, int ballX, int ballY)
+void drawPlaying(int score1, int score2, int paddle1Y, int paddle2Y, int ballX, int ballY, bool full)
 {
     // erase ball and score
     screen.fillRect(lastDrawnBallX, lastDrawnBallY, BALL_SIZE, BALL_SIZE, ST77XX_BLACK);
-    screen.fillRect(SCREEN_WIDTH / 2 - 12, 2, 36, 8, ST77XX_BLACK);
 
     // draw delta between paddle positions
-    if (paddle1Y < lastDrawnPaddle1Y)
+    if (full)
     {
-        screen.fillRect(PADDLE_X_OFFSET, paddle1Y, PADDLE_WIDTH, lastDrawnPaddle1Y - paddle1Y, ST77XX_WHITE);
-        screen.fillRect(PADDLE_X_OFFSET, paddle1Y + PADDLE_HEIGHT, PADDLE_WIDTH, lastDrawnPaddle1Y - paddle1Y, ST77XX_BLACK);
+        screen.fillRect(PADDLE_X_OFFSET, 0, PADDLE_WIDTH, SCREEN_HEIGHT, ST77XX_BLACK);
+        screen.fillRect(PADDLE_X_OFFSET, paddle1Y, PADDLE_WIDTH, PADDLE_HEIGHT, ST77XX_WHITE);
+        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, 0, PADDLE_WIDTH, SCREEN_HEIGHT, ST77XX_BLACK);
+        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y, PADDLE_WIDTH, PADDLE_HEIGHT, ST77XX_WHITE);
     }
-    else if (paddle1Y > lastDrawnPaddle1Y)
+    else
     {
-        screen.fillRect(PADDLE_X_OFFSET, lastDrawnPaddle1Y + PADDLE_HEIGHT, PADDLE_WIDTH, paddle1Y - lastDrawnPaddle1Y, ST77XX_WHITE);
-        screen.fillRect(PADDLE_X_OFFSET, lastDrawnPaddle1Y, PADDLE_WIDTH, paddle1Y - lastDrawnPaddle1Y, ST77XX_BLACK);
+        if (paddle1Y < lastDrawnPaddle1Y)
+        {
+            screen.fillRect(PADDLE_X_OFFSET, paddle1Y, PADDLE_WIDTH, lastDrawnPaddle1Y - paddle1Y, ST77XX_WHITE);
+            screen.fillRect(PADDLE_X_OFFSET, paddle1Y + PADDLE_HEIGHT, PADDLE_WIDTH, lastDrawnPaddle1Y - paddle1Y, ST77XX_BLACK);
+        }
+        else if (paddle1Y > lastDrawnPaddle1Y)
+        {
+            screen.fillRect(PADDLE_X_OFFSET, lastDrawnPaddle1Y + PADDLE_HEIGHT, PADDLE_WIDTH, paddle1Y - lastDrawnPaddle1Y, ST77XX_WHITE);
+            screen.fillRect(PADDLE_X_OFFSET, lastDrawnPaddle1Y, PADDLE_WIDTH, paddle1Y - lastDrawnPaddle1Y, ST77XX_BLACK);
+        }
+
+        if (paddle2Y < lastDrawnPaddle2Y)
+        {
+            screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y, PADDLE_WIDTH, lastDrawnPaddle2Y - paddle2Y, ST77XX_WHITE);
+            screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y + PADDLE_HEIGHT, PADDLE_WIDTH, lastDrawnPaddle2Y - paddle2Y, ST77XX_BLACK);
+        }
+        else if (paddle2Y > lastDrawnPaddle2Y)
+        {
+            screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, lastDrawnPaddle2Y + PADDLE_HEIGHT, PADDLE_WIDTH, paddle2Y - lastDrawnPaddle2Y, ST77XX_WHITE);
+            screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, lastDrawnPaddle2Y, PADDLE_WIDTH, paddle2Y - lastDrawnPaddle2Y, ST77XX_BLACK);
+        }
     }
 
-    if (paddle2Y < lastDrawnPaddle2Y)
+    drawScore(score1, score2);
+
+    // draw midline
+    if (full)
     {
-        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y, PADDLE_WIDTH, lastDrawnPaddle2Y - paddle2Y, ST77XX_WHITE);
-        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y + PADDLE_HEIGHT, PADDLE_WIDTH, lastDrawnPaddle2Y - paddle2Y, ST77XX_BLACK);
+        screen.drawFastVLine(SCREEN_WIDTH / 2, 0, SCREEN_HEIGHT, ST77XX_WHITE);
     }
-    else if (paddle2Y > lastDrawnPaddle2Y)
+    else
     {
-        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, lastDrawnPaddle2Y + PADDLE_HEIGHT, PADDLE_WIDTH, paddle2Y - lastDrawnPaddle2Y, ST77XX_WHITE);
-        screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, lastDrawnPaddle2Y, PADDLE_WIDTH, paddle2Y - lastDrawnPaddle2Y, ST77XX_BLACK);
+        screen.drawFastVLine(SCREEN_WIDTH / 2, lastDrawnBallY, BALL_SIZE, ST77XX_WHITE);
+        screen.drawFastVLine(SCREEN_WIDTH / 2, 2, 8, ST77XX_WHITE);
     }
 
-    // draw delta midline
-    screen.drawFastVLine(SCREEN_WIDTH / 2, lastDrawnBallY, BALL_SIZE, ST77XX_WHITE);
-    screen.drawFastVLine(SCREEN_WIDTH / 2, 2, 8, ST77XX_WHITE);
-
-    // draw ball and score
+    // draw ball
     screen.fillRect(ballX, ballY, BALL_SIZE, BALL_SIZE, ST77XX_WHITE);
-    screen.setTextSize(1);
-    screen.setTextColor(ST77XX_WHITE);
-    screen.setCursor(SCREEN_WIDTH / 2 - 12, 2);
-    screen.print(String(score1) + "  " + String(score2));
 
     // store paddle positions, ball position
     lastDrawnPaddle1Y = paddle1Y;
     lastDrawnPaddle2Y = paddle2Y;
     lastDrawnBallX = ballX;
     lastDrawnBallY = ballY;
+}
+
+void drawScore(int score1, int score2)
+{
+    screen.fillRect(SCREEN_WIDTH / 2 - 12, 2, 36, 8, ST77XX_BLACK);
+    screen.setTextSize(1);
+    screen.setTextColor(ST77XX_WHITE);
+    screen.setCursor(SCREEN_WIDTH / 2 - 12, 2);
+    screen.print(String(score1) + "  " + String(score2));
 }
 
 void clearScreen()
