@@ -1,6 +1,6 @@
 #include "physics.h"
 
-static constexpr float START_SPEED[3] = {0.5f, 1.0f, 1.5f};
+static constexpr float START_SPEED[3] = {0.25f, 0.5f, 0.75f};
 int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
 
 volatile int p1Analog = 0, p2Analog = 0;
@@ -146,10 +146,10 @@ void updatePhysics(timer_callback_args_t *arg)
     if (((currentState == PLAYING) || (currentState == SERVE)) && pointWinner == 0)
     {
         // TODO: add some "weight" to the paddle so you can't just put it wherever you want?
-        paddle1Y = map(p1Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
+        paddle1Y = map(p1Analog, 0, 4095, SCREEN_HEIGHT - PADDLE_HEIGHT, 0);
         if (!inWiFiMode)
         {
-            paddle2Y = map(p2Analog, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
+            paddle2Y = map(p2Analog, 0, 4095, SCREEN_HEIGHT - PADDLE_HEIGHT, 0);
         }
         if (currentState == PLAYING)
         {

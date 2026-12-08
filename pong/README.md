@@ -6,7 +6,6 @@ pot: A1
 
 to do: 
 - doesn't display You Won to client(?)
-- sound(?)
 - reconnecting doesn't do anything
 - AP has to start before client tries to connect
 

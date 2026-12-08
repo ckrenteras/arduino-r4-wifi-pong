@@ -192,11 +192,11 @@ void loop()
     case MODE_SELECT: // S1
       // Serial.println(p1Analog);
       // state logic
-      if (p1Analog < 2000)
+      if (p1Analog > 2100)
       {
         inWiFiMode = false;
       }
-      else if (p1Analog > 2100)
+      else if (p1Analog < 2000)
       {
         inWiFiMode = true;
       }
@@ -272,7 +272,7 @@ void loop()
       // 1365 = 4095 / 3
       if (p1Analog < 1365)
       {
-        speedMode = 0;
+        speedMode = 2;
       }
       else if (p1Analog < 2730)
       {
@@ -280,7 +280,7 @@ void loop()
       }
       else
       {
-        speedMode = 2;
+        speedMode = 0;
       }
 
       if (inWiFiMode && isClientTimedOut())

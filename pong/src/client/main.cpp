@@ -72,7 +72,7 @@ void loop()
     if (millis() - lastDrawnFrame >= FRAME_DELAY)
     {
         paddleY = analogRead(POT_PIN);
-        paddleY = map(paddleY, 0, 4095, 0, SCREEN_HEIGHT - PADDLE_HEIGHT);
+        paddleY = map(paddleY, 0, 4095, SCREEN_HEIGHT - PADDLE_HEIGHT, 0);
 
         lastDrawnFrame = millis();
         bool gotHostPacket = false;
