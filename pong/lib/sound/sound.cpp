@@ -89,7 +89,7 @@ void pinISR()
 
     // toggle pin low/high
     R_PFS->PORT[OUT_PORT].PIN[OUT_PIN].PmnPFS_b.PODR ^= 1;
-    GPT_START(R_GPT2); // restart GPT2 count immediately
+    // GPT_START(R_GPT2); // restart GPT2 count immediately
     clearIRQ(PIN_INT);
 }
 
@@ -132,7 +132,9 @@ void stopSound()
 {
     // turn GPT off
     GPT_OFF(R_GPT2);
-
+    clearIRQ(PIN_INT);
     // turn pin off
-    R_PFS->PORT[OUT_PORT].PIN[OUT_PIN].PmnPFS_b.PODR = 0;
+    R_PFS->PORT[OUT_PORT]
+        .PIN[OUT_PIN]
+        .PmnPFS_b.PODR = 0;
 }
