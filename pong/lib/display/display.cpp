@@ -99,6 +99,9 @@ void drawServe(int paddle1Y, int paddle2Y)
     screen.fillRect(PADDLE_X_OFFSET, paddle1Y, PADDLE_WIDTH, PADDLE_HEIGHT, ST77XX_WHITE);
     screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, 0, PADDLE_WIDTH, SCREEN_HEIGHT, ST77XX_BLACK);
     screen.fillRect(SCREEN_WIDTH - PADDLE_X_OFFSET - PADDLE_WIDTH, paddle2Y, PADDLE_WIDTH, PADDLE_HEIGHT, ST77XX_WHITE);
+
+    lastDrawnPaddle1Y = paddle1Y;
+    lastDrawnPaddle2Y = paddle2Y;
 }
 
 void drawPlaying(int score1, int score2, int paddle1Y, int paddle2Y, int ballX, int ballY, bool full)
