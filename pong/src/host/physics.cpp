@@ -41,7 +41,7 @@ void prepServe()
 // inline so that we eliminate function call overhead
 static inline void processPaddleHit(float hitPaddleY, float xDir)
 {
-    playSound(SOUND_PADDLE);
+    // playSound(SOUND_PADDLE);
     ++paddleHitCount;
     ++rallyCount;
     // confirm 7.0 pixels per 5ms is the velocity limit?
@@ -95,11 +95,13 @@ static void checkCollisions()
     {
         ballY = 0;
         ballYVelocity = -ballYVelocity;
+        ++paddleHitCount;
     }
     else if (ballY >= SCREEN_HEIGHT - BALL_SIZE)
     {
         ballY = SCREEN_HEIGHT - BALL_SIZE;
         ballYVelocity = -ballYVelocity;
+        ++paddleHitCount;
     }
 
     // paddle collisions

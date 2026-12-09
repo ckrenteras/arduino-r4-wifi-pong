@@ -43,7 +43,7 @@ static int lastDrawnSpeedMode = -1; // -1 = never, 0 = slow, 1 = medium, 2 = fas
 static bool hostWon = 0;
 static bool drawFull = true;
 
-int win = 11; // TODO: let user change this
+int win = 7; // TODO: let user change this
 
 // DIAGNOSTICS
 unsigned long fpsWindowStart = 0;
@@ -57,7 +57,7 @@ unsigned long maxFrameMs = 0;
 int beforeReconnect = -1;
 int beforePause = -1;
 
-static void broadcastIfConnected()
+static void broadcastIfConnected(bool paddleHitThisFrame)
 {
   if (!inWiFiMode || currentState == WAIT_CONNECT || currentState == RECONNECTING || !isClientConnected())
   {
@@ -74,20 +74,7 @@ static void broadcastIfConnected()
   pkt.paddle2Y = static_cast<uint8_t>(paddle2Y);
   pkt.ballX = static_cast<int16_t>(ballX);
   pkt.ballY = static_cast<int16_t>(ballY);
-
-  static int lastSentHitCount = 0; // persists across calls
-  int hits = paddleHitCount;       // read once for atomicity
-
-  if (hits != lastSentHitCount)
-  {
-    pkt.soundEvent = static_cast<uint8_t>(SOUND_PADDLE);
-    lastSentHitCount = hits;
-  }
-  else
-  {
-    pkt.soundEvent = static_cast<uint8_t>(SOUND_NONE);
-  }
-
+  pkt.soundEvent = static_cast<uint8_t>(paddleHitThisFrame ? SOUND_PADDLE : SOUND_NONE);
   pkt.hostWon = static_cast<uint8_t>(hostWon);
   pkt.drawFull = static_cast<uint8_t>(drawFull);
 
@@ -176,6 +163,15 @@ void loop()
 
     unsigned long tPollEnd = millis();
     unsigned long tDrawStart = millis();
+
+    static int lastHandledHitCount = 0;
+    int hits = paddleHitCount;
+    bool paddleHitThisFrame = (hits != lastHandledHitCount);
+    if (paddleHitThisFrame)
+    {
+      lastHandledHitCount = hits;
+      playSound(SOUND_PADDLE);
+    }
 
     switch (currentState)
     {
@@ -385,7 +381,7 @@ void loop()
       }
       else
       { // t5-5
-        drawFull - false;
+        drawFull = false;
         drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, drawFull);
         break;
       }
@@ -517,7 +513,7 @@ void loop()
     }
     unsigned long tDrawEnd = millis();
     unsigned long tSendStart = millis();
-    broadcastIfConnected();
+    broadcastIfConnected(paddleHitThisFrame);
     unsigned long tSendEnd = millis();
 
     unsigned long frameMs = tSendEnd - frameStart;

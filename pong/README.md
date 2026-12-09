@@ -5,9 +5,10 @@ button: 2
 pot: A1
 
 to do: 
-- doesn't display You Won to client(?)
-- reconnecting doesn't do anything
 - AP has to start before client tries to connect
+- who do we serve to?
+- paddle breaks in pieces on both screen
+- watchdog
 
 test client instructions:
 1. flash the host onto a board
