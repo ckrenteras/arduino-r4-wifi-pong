@@ -14,7 +14,7 @@ extern int lastDrawnSpeedMode = -1;
 
 
 
-bool test_one() {
+bool test_44() {
     currentState = GAME_OVER;
     HostInputs in{
         true,
