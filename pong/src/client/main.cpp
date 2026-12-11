@@ -90,7 +90,7 @@ void loop()
             gotHostPacket = pollHostPacket(udp, hostPkt, acceptAnySeq);
             if (gotHostPacket && hostPkt.soundEvent == SOUND_PADDLE)
             {
-                // receipt of win/lose sound events are discarded; checked in C_LISTENING instead
+                // receipt of win/lose sound events are discarded here; checked in C_LISTENING instead
                 playSound(SOUND_PADDLE);
             }
         }
@@ -106,9 +106,9 @@ void loop()
             drawText("Press button to start");
             currentState = C_MENU;
             break;
-        case C_MENU: // S1
+        case C_MENU:              // S1
             if (startJustPressed) // t1-2
-            { 
+            {
                 clearScreen();
                 drawText("Connecting...");
                 currentState = C_CONNECTING;
@@ -117,20 +117,24 @@ void loop()
             break;
         case C_CONNECTING: // S2
             // state logic
-            if (!clientNetworkStarted) {
+            if (!clientNetworkStarted)
+            {
                 clientNetworkStarted = startClientNetwork(ssid, password, udp, UDP_PORT);
-                if (clientNetworkStarted) {
+                if (clientNetworkStarted)
+                {
                     clientSeq = 0;
                 }
             }
 
-            if (!clientNetworkStarted) { //t2-1
+            if (!clientNetworkStarted)
+            { // t2-1
                 clearScreen();
                 drawText("Press button to start");
                 currentState = C_MENU;
                 break;
             }
-            else if (gotHostPacket) { //t2-3
+            else if (gotHostPacket)
+            { // t2-3
                 Serial.println("Connected");
                 clearScreen();
                 drawServe(hostPkt.paddle1Y, hostPkt.paddle2Y);
@@ -148,8 +152,7 @@ void loop()
             }
             else
             { // 2-2
-                if (lastGameState != hostPkt.state && !(lastGameState == SERVE && hostPkt.state == PLAYING) && !(lastGameState == SCORE && hostPkt.state == SERVE)
-                    && !(lastGameState == PLAYING && hostPkt.state == SCORE))
+                if (lastGameState != hostPkt.state && !(lastGameState == SERVE && hostPkt.state == PLAYING) && !(lastGameState == SCORE && hostPkt.state == SERVE) && !(lastGameState == PLAYING && hostPkt.state == SCORE))
                 {
                     clearScreen();
                 }
@@ -160,7 +163,7 @@ void loop()
                     break;
                 case SERVE:
                     drawScore(hostPkt.score1, hostPkt.score2);
-                    drawServe(hostPkt.paddle1Y, hostPkt.paddle2Y); // maybe draw paddle locally
+                    drawServe(hostPkt.paddle1Y, hostPkt.paddle2Y);
                     break;
                 case PLAYING:
                     drawPlaying(hostPkt.score1, hostPkt.score2, hostPkt.paddle1Y, hostPkt.paddle2Y, hostPkt.ballX, hostPkt.ballY, hostPkt.drawFull); // maybe draw paddle locally
