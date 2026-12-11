@@ -38,8 +38,8 @@ uint16_t hostSeq = 0;
 
 // from display
 static int lastDrawnState = -1;
-static int lastDrawnWiFiMode = -1;  // -1 = never, 0 = local, 1 = wifi
-static int lastDrawnSpeedMode = -1; // -1 = never, 0 = slow, 1 = medium, 2 = fast
+int lastDrawnWiFiMode = -1;  // -1 = never, 0 = local, 1 = wifi
+int lastDrawnSpeedMode = -1; // -1 = never, 0 = slow, 1 = medium, 2 = fast
 static bool hostWon = 0;
 static bool drawFull = true;
 
