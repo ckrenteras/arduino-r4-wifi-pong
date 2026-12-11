@@ -13,6 +13,7 @@ static volatile float ballXVelocity = 0.0f, ballYVelocity = 0.0f;
 volatile int paddle1Y = 0, paddle2Y = 0;
 static volatile int rallyCount = 0;
 static volatile float currentSpeed = 0.0f, currentMaxY = 0.0f;
+static float serveDir = 1.0f;
 
 volatile int paddleHitCount = 0; // for sound
 
@@ -20,6 +21,7 @@ void resetGame()
 {
     score1 = 0;
     score2 = 0;
+    serveDir = (millis() & 1) ? 1.0f : -1.0f;
     prepServe();
 }
 
@@ -31,7 +33,7 @@ void prepServe()
     currentSpeed = START_SPEED[speedMode];
     currentMaxY = currentSpeed * 0.8f;
     // TODO: make serve not always go to the right
-    ballXVelocity = currentSpeed;
+    ballXVelocity = currentSpeed * serveDir;
     ballYVelocity = 0.0f;
     pointWinner = 0;
     rallyCount = 0;
@@ -129,10 +131,12 @@ static void checkCollisions()
     if (ballX < 0)
     {
         pointWinner = 2; // right side (P2) wins point
+        serveDir = -1.0f;
     }
     else if (ballX > SCREEN_WIDTH)
     {
         pointWinner = 1;
+        serveDir = 1.0f;
     }
 }
 
