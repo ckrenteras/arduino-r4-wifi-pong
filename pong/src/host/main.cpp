@@ -37,11 +37,11 @@ uint8_t lastClientPause = 0;
 uint16_t hostSeq = 0;
 
 // from display
-static int lastDrawnState = -1;
+int lastDrawnState = -1;
 int lastDrawnWiFiMode = -1;  // -1 = never, 0 = local, 1 = wifi
 int lastDrawnSpeedMode = -1; // -1 = never, 0 = slow, 1 = medium, 2 = fast
-static bool hostWon = 0;
-static bool drawFull = true;
+bool hostWon = 0;
+bool drawFull = true;
 
 int win = 7; // TODO: let user change this
 

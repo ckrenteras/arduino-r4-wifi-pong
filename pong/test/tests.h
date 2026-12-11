@@ -1,14 +1,31 @@
+#pragma once
 #include <Arduino.h>
-#include "wifi.h"
-#include "../src/host/physics.h"
+#include "../src/host/physics.h" 
+#include "../src/host/host.h" 
 
-extern volatile GameState currentState = INIT;
-extern volatile bool inWiFiMode = false;
-extern bool hostNetworkStarted = false;
-extern int lastDrawnSpeedMode = -1;
-extern unsigned long serveTimer;
-extern volatile int pointWinner = 0;
-extern int beforePause = -1;
-extern int beforeReconnect = -1;
-extern int lastDrawnWiFiMode = -1;
-extern int lastDrawnSpeedMode = -1;
+bool test_44();
+bool test_43();
+bool test_42();
+bool test_41();
+bool test_42();
+bool test_40();
+bool test_39();
+bool test_38();
+bool test_37();
+bool test_36();
+bool test_35();
+bool test_34();
+bool test_33();
+bool test_32();
+bool test_31();
+bool test_30();
+bool test_29();
+bool test_28();
+bool test_27();
+bool test_26();
+bool test_25();
+bool test_24();
+bool test_23();
+bool test_22();
+bool test_21();
+bool test_20();

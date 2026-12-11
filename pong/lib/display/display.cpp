@@ -1,11 +1,13 @@
 #include "display.h"
 
+#ifndef TESTING
 static Adafruit_ST7735 screen = Adafruit_ST7735(CHIP_SELECT, COMMAND, RST);
 
 static int lastDrawnPaddle1Y;
 static int lastDrawnPaddle2Y;
 static int lastDrawnBallX;
 static int lastDrawnBallY;
+
 
 void initDisplay()
 {
@@ -178,3 +180,17 @@ void clearScreen()
 {
     screen.fillScreen(ST77XX_BLACK);
 }
+
+#else
+#include "../../test/call_log.h"
+void initDisplay() {}
+void drawModeSelect() { logCall(C_DRAW_MODE_SELECT); }
+void drawSelectedMode(bool inWiFiMode) { logCall(C_DRAW_SELECTED_MODE); }
+void drawMenu() { logCall(C_DRAW_MENU); }
+void drawSelectedSpeed(int speedMode) { logCall(C_DRAW_SELECTED_SPEED); }
+void drawText(char *text) { logCall(C_DRAW_TEXT); }
+void drawServe(int paddle1Y, int paddle2Y) { logCall(C_DRAW_SERVE); }
+void drawPlaying(int score1, int score2, int paddle1Y, int paddle2Y, int ballX, int ballY, bool full) { logCall(C_DRAW_PLAYING); }
+void drawScore(int score1, int score2) { logCall(C_DRAW_SCORE); }
+void clearScreen() { logCall(C_CLEAR_SCREEN); }
+#endif

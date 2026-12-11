@@ -1,5 +1,7 @@
 #include <Arduino.h>
 #include "sound.h"
+
+#ifndef TESTING
 #define GPT_OFF(r_gpt) ((r_gpt)->GTCR_b.CST = 0)
 #define GPT_START(r_gpt) ((r_gpt)->GTCR_b.CST = 1)
 
@@ -138,3 +140,12 @@ void stopSound()
         .PIN[OUT_PIN]
         .PmnPFS_b.PODR = 0;
 }
+
+#else
+#include "../../test/call_log.h"
+void initSound() {}
+void playSound(SoundType s) { logCall(C_PLAY_SOUND); }
+void stopSound() {}
+void soundEndISR() {}
+void pinISR() {}
+#endif

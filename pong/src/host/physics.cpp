@@ -1,4 +1,7 @@
 #include "physics.h"
+#ifdef TESTING
+#include "../../test/call_log.h"
+#endif
 
 static constexpr float START_SPEED[3] = {0.25f, 0.5f, 0.75f};
 int speedMode = 0; // 0 = slow, 1 = medium, 2 = fast
@@ -19,6 +22,9 @@ volatile int paddleHitCount = 0; // for sound
 
 void resetGame()
 {
+#ifdef TESTING
+    logCall(C_RESET_GAME);
+#endif
     score1 = 0;
     score2 = 0;
     serveDir = (millis() & 1) ? 1.0f : -1.0f;
@@ -27,6 +33,9 @@ void resetGame()
 
 void prepServe()
 {
+#ifdef TESTING
+    logCall(C_PREP_SERVE);
+#endif
     // are these the middle of the screen? is (0,0) the top-left corner?
     ballX = SCREEN_WIDTH / 2 - BALL_SIZE / 2;
     ballY = SCREEN_HEIGHT / 2 - BALL_SIZE / 2;

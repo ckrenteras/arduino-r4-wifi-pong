@@ -3,6 +3,8 @@
 #include "wifi.h"
 #include "watchdog.h"
 
+#ifndef TESTING
+
 static bool clientConnected = false;
 static IPAddress clientIP;
 static uint16_t clientPort = 0;
@@ -132,3 +134,17 @@ bool isClientTimedOut()
 {
     return clientConnected && (millis() - lastPacketMs >= NET_TIMEOUT_MS);
 }
+
+#else
+#include "../../test/call_log.h"
+bool startHostNetwork(const char *ssid, const char *password, WiFiUDP &udp, uint16_t port)
+{
+    logCall(C_START_HOST_NETWORK);
+    return fakeStartHostResult;
+}
+void stopHostNetwork(WiFiUDP &udp) { logCall(C_STOP_HOST_NETWORK); }
+bool pollClientPacket(WiFiUDP &udp, ClientPacket &outPkt, bool acceptAnySeq) { return false; }
+bool sendHostState(WiFiUDP &udp, const HostPacket &pkt) { return true; }
+bool isClientConnected() { return fakeClientConnected; }
+bool isClientTimedOut() { return fakeClientTimedOut; }
+#endif
