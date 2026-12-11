@@ -11,6 +11,11 @@
 #include "wifi.h"
 #include "watchdog.h"
 #include "sound.h"
+#include "host.h"
+#ifdef TESTING
+#include "tests.h"
+#endif
+
 
 constexpr int START_BTN = 2;
 // constexpr int PAUSE_BTN = 3;
@@ -57,17 +62,6 @@ unsigned long maxFrameMs = 0;
 int beforeReconnect = -1;
 int beforePause = -1;
 
-// for testing, input struct
-struct HostInputs
-{
-  bool startJustPressed;
-  bool clientPauseJustPressed;
-  bool gotClientPacket;
-  bool clientTimedOut;
-  int p1Analog;
-  unsigned long clock;
-};
-
 static void broadcastIfConnected(bool paddleHitThisFrame)
 {
   if (!inWiFiMode || currentState == WAIT_CONNECT || currentState == RECONNECTING || !isClientConnected())
@@ -91,7 +85,7 @@ static void broadcastIfConnected(bool paddleHitThisFrame)
 
   sendHostState(udp, pkt);
 }
-
+#ifndef TESTING
 void setup()
 {
   Serial.begin(115200);
@@ -122,6 +116,7 @@ void setup()
     Serial.println("no hardware timers available");
   }
 }
+#endif
 
 void updateSM(HostInputs in)
 {
@@ -296,20 +291,11 @@ void updateSM(HostInputs in)
     break;
 
   case PLAYING: // S5
-                // state logic
-    if (pointWinner == 1)
-    {
-      ++score1;
-    }
-    else if (pointWinner == 2)
-    {
-      ++score2;
-    }
-
     // state transitions
     if (inWiFiMode && in.clientTimedOut) // t5-9
     {
       clearScreen();
+      drawText("Reconnecting...");
       beforeReconnect = PLAYING;
       currentState = RECONNECTING;
       break;
@@ -325,7 +311,13 @@ void updateSM(HostInputs in)
     }
 
     else if (pointWinner != 0)
-    { // t5-6
+    { 
+      if (pointWinner == 1) { // t5-6a
+        ++score1;
+      }
+      else { // t5-6b
+        ++score2;
+      }
       pointWinner = 0;
       drawScore(score1, score2);
       currentState = SCORE;
@@ -411,6 +403,7 @@ void updateSM(HostInputs in)
       stopHostNetwork(udp);
       hostNetworkStarted = false;
       resetGame();
+      drawModeSelect();
       currentState = MODE_SELECT;
       break;
     }
@@ -465,7 +458,7 @@ void updateSM(HostInputs in)
   }
 }
 
-// TODO: DRAW THE SCREEN(?)
+#ifndef TESTING
 void loop()
 {
   // gate the game loop to 30 FPS
@@ -581,3 +574,26 @@ void loop()
   }
   petWDT();
 }
+#else
+#define RUN(t) do { bool ok = t(); Serial.print(#t); Serial.println(ok ? ": PASS" : ": FAIL"); allOk &= ok; } while (0)
+void setup()
+{
+  Serial.begin(115200);
+  while (!Serial) {}
+  bool allOk = true;
+  RUN(test_0); RUN(test_1); RUN(test_2);  RUN(test_3); 
+  RUN(test_4); RUN(test_5); RUN(test_6);  RUN(test_7); 
+  RUN(test_8); RUN(test_9); RUN(test_10);  RUN(test_11); 
+  RUN(test_12); RUN(test_13); RUN(test_14);  RUN(test_15); 
+  RUN(test_16); RUN(test_17); RUN(test_18);  RUN(test_19); 
+  RUN(test_20); RUN(test_21); RUN(test_22);  RUN(test_23); 
+  RUN(test_24); RUN(test_25); RUN(test_26);  RUN(test_27); 
+  RUN(test_28); RUN(test_29); RUN(test_30);  RUN(test_31); 
+  RUN(test_32); RUN(test_33); RUN(test_34);  RUN(test_35); 
+  RUN(test_36); RUN(test_37); RUN(test_38);  RUN(test_39); 
+  RUN(test_40); RUN(test_41); RUN(test_42);  RUN(test_43); 
+  RUN(test_44);
+  Serial.println(allOk ? "ALL PASSED" : "SOME FAILED");
+}
+void loop() {}
+#endif
