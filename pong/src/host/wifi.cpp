@@ -12,8 +12,8 @@ static uint16_t lastClientSeq = 0;
 static unsigned long lastPacketMs = 0;
 
 /*
-* Given an SSID and password, attempts to start a WiFi access point. Returns true if the access point is successfully started, false otherwise.
-*/
+ * Given an SSID and password, attempts to start a WiFi access point. Returns true if the access point is successfully started, false otherwise.
+ */
 bool startAccessPoint(const char *ssid, const char *password)
 {
     int status = WiFi.beginAP(ssid, password);
@@ -21,9 +21,9 @@ bool startAccessPoint(const char *ssid, const char *password)
 }
 
 /*
-* Given an SSID and password, attempts to start a WiFi access point and open a UDP port for communication with 
-* a client device. Returns true if the access point is successfully started and the UDP port is opened, false otherwise.
-*/
+ * Given an SSID and password, attempts to start a WiFi access point and open a UDP port for communication with
+ * a client device. Returns true if the access point is successfully started and the UDP port is opened, false otherwise.
+ */
 bool startHostNetwork(const char *ssid, const char *password, WiFiUDP &udp, uint16_t port)
 {
     bool accessPointReady = false;
@@ -60,7 +60,7 @@ bool startHostNetwork(const char *ssid, const char *password, WiFiUDP &udp, uint
 
 /*
  * Stops the host network by closing the UDP port and turning off the WiFi module. Resets the client connection state.
-*/
+ */
 void stopHostNetwork(WiFiUDP &udp)
 {
     udp.stop(); // close socket, flush unread packets
@@ -70,10 +70,10 @@ void stopHostNetwork(WiFiUDP &udp)
     lastPacketMs = 0;
 }
 
-/* 
-* Polls the UDP socket for a new client packet.
-* Returns true if a valid packet is received, false otherwise.
-*/
+/*
+ * Polls the UDP socket for a new client packet.
+ * Returns true if a valid packet is received, false otherwise.
+ */
 bool pollClientPacket(WiFiUDP &udp, ClientPacket &outPkt, bool acceptAnySeq)
 {
     bool gotValid = false;
@@ -123,7 +123,7 @@ bool pollClientPacket(WiFiUDP &udp, ClientPacket &outPkt, bool acceptAnySeq)
     return gotValid;
 }
 
-// returns true if the host packet is successfully sent to the client, false otehrwise 
+// returns true if the host packet is successfully sent to the client, false otehrwise
 bool sendHostState(WiFiUDP &udp, const HostPacket &pkt)
 {
     if (!clientConnected)
