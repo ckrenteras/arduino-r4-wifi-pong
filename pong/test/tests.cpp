@@ -790,3 +790,137 @@ bool test_44() {
             && (score2 == 3)
             && callCount == 0;
 }
+
+bool test_sequence_1()
+{
+    clearLog();
+    currentState = SERVE;
+    in.clientTimedOut = false;
+    in.clientPauseJustPressed = false;
+    in.startJustPressed = false;
+    in.clock = 3000;
+    serveTimer = 500;
+    drawFull = true;
+    updateSM(in);
+    if (currentState != PLAYING || serveTimer != 0 || drawFull)
+    {
+        return false;
+    }
+
+    // player 2 moves paddle, hits ball, then:
+    in.startJustPressed = true;
+    beforePause = -1;
+    updateSM(in);
+    if (currentState != PAUSED || beforePause != PLAYING)
+    {
+        return false;
+    }
+
+    in.startJustPressed = true;
+    drawFull = false;
+    updateSM(in);
+    if (currentState != PLAYING || !drawFull)
+    {
+        return false;
+    }
+
+    // player 1 moves paddle, misses ball, then:
+    pointWinner = 2;
+    in.clientTimedOut = false;
+    in.startJustPressed = false;
+    in.clientPauseJustPressed = false;
+    score2 = 6;
+    updateSM(in);
+    if (currentState != SCORE || pointWinner != 0 || score2 != 7)
+    {
+        return false;
+    }
+
+    score1 = 1;  // pick reachable state
+    hostWon = 1; // this will change
+    updateSM(in);
+
+    if (currentState != GAME_OVER || hostWon != 0)
+    {
+        return false;
+    }
+
+    Call expected[] = {
+        C_DRAW_PLAYING,
+        C_CLEAR_SCREEN,
+        C_DRAW_TEXT,
+        C_CLEAR_SCREEN,
+        C_DRAW_PLAYING,
+        C_DRAW_SCORE,
+        C_CLEAR_SCREEN,
+        C_DRAW_TEXT,
+        C_PLAY_SOUND};
+
+    return calledInOrder(expected, 9);
+}
+
+bool test_sequence_2()
+{
+    clearLog();
+    currentState = MODE_SELECT;
+    in.startJustPressed = true;
+    inWiFiMode = true;
+    in.p1Analog = 1500;
+    updateSM(in);
+    if (currentState != WAIT_CONNECT)
+    {
+        Serial.println(currentState);
+        return false;
+    }
+    lastClientPause = 1;
+    hostSeq = 42;
+    hostNetworkStarted = false;
+    fakeStartHostResult = true;
+    in.gotClientPacket = false;
+    in.startJustPressed = false;
+    updateSM(in);
+    if (currentState != WAIT_CONNECT || !hostNetworkStarted || hostSeq != 0 || lastClientPause != 0)
+    {
+        return false;
+    }
+
+    // client presses button, they change state and connect to the host, then:
+    hostNetworkStarted = true;
+    in.gotClientPacket = true;
+    lastDrawnSpeedMode = 1;
+    updateSM(in);
+    if (currentState != MENU || lastDrawnState != -1)
+    {
+        return false;
+    }
+
+    Call expected[] = {C_CLEAR_SCREEN, C_DRAW_TEXT, C_START_HOST_NETWORK, C_CLEAR_SCREEN, C_DRAW_MENU};
+    return calledInOrder(expected, 5);
+}
+
+bool test_sequence_3()
+{
+    clearLog();
+    currentState = PLAYING;
+    inWiFiMode = true;
+    in.clientTimedOut = true;
+    beforeReconnect = -1;
+    updateSM(in);
+    if (currentState != RECONNECTING || beforeReconnect != PLAYING)
+    {
+        return false;
+    }
+
+    // client recognizes host timeout, changes its state, continues to be timed out, then:
+    in.startJustPressed = true;
+    in.gotClientPacket = false;
+    hostNetworkStarted = true;
+    updateSM(in);
+    if (currentState != MODE_SELECT || hostNetworkStarted)
+    {
+        return false;
+    }
+    Call expected[] = {C_CLEAR_SCREEN, C_DRAW_TEXT, C_CLEAR_SCREEN, C_STOP_HOST_NETWORK, C_RESET_GAME, C_PREP_SERVE, C_DRAW_MODE_SELECT};
+    return calledInOrder(expected, 7);
+}
+
