@@ -11,6 +11,9 @@ HostInputs in{
     0 
 };
 
+// See Host FSM spreadsheet for more detail info
+// Test implemented per spreadsheet specifications
+
 // test transition 0-0 in host FSM
 bool test_0() {
     currentState = INIT;
@@ -206,7 +209,7 @@ bool test_11() {
             && speedMode == 0;
 }
 
-// test transition 0-0 in host FSM
+// test transition 3-4 in host FSM
 bool test_12() {
     currentState = MENU;
     clearLog();
@@ -226,6 +229,7 @@ bool test_12() {
             && pointWinner == 0;
 }
 
+// test transition 3-3a in host FSM
 bool test_13() {
     currentState = MENU;
     clearLog();
@@ -242,6 +246,7 @@ bool test_13() {
             && lastDrawnSpeedMode == 1;
 }
 
+// test transition 3-3b in host FSM
 bool test_14() {
     currentState = MENU;
     clearLog();
@@ -257,6 +262,7 @@ bool test_14() {
             && lastDrawnSpeedMode == 0;
 }
 
+// test transition 3-3c in host FSM
 bool test_15() {
     currentState = MENU;
     clearLog();
@@ -274,6 +280,7 @@ bool test_15() {
             && inWiFiMode == false;
 }
 
+// test transition 4-9 in host FSM
 bool test_16() {
     currentState = SERVE;
     clearLog();
@@ -289,6 +296,7 @@ bool test_16() {
             && beforeReconnect == 4;
 }
 
+// test transition 4-8a in host FSM
 bool test_17() {
     currentState = SERVE;
     clearLog();
@@ -303,6 +311,7 @@ bool test_17() {
             && beforePause == 4;
 }
 
+// test transition 4-8b in host FSM
 bool test_18() {
     currentState = SERVE;
     clearLog();
@@ -319,6 +328,7 @@ bool test_18() {
             && beforePause == 4;
 }
 
+// test transition 4-5 in host FSM
 bool test_19() {
     currentState = SERVE;
     clearLog();
@@ -336,6 +346,7 @@ bool test_19() {
             && drawFull == false;
 }
 
+// test transition 4-4a in host FSM
 bool test_20() {
     currentState = SERVE;
     clearLog();
@@ -351,6 +362,7 @@ bool test_20() {
             && serveTimer == 5000;
 }
 
+// test transition 4-4b in host FSM
 bool test_21() {
     currentState = SERVE;
     clearLog();
@@ -368,7 +380,7 @@ bool test_21() {
             && inWiFiMode == false;
 }
 
-
+// test transition 5-9 in host FSM
 bool test_22() {
     currentState = PLAYING;
     clearLog();
@@ -386,6 +398,7 @@ bool test_22() {
             && beforeReconnect == 5;
 }
 
+// test transition 5-8a in host FSM
 bool test_23() {
     currentState = PLAYING;
     clearLog();
@@ -404,6 +417,7 @@ bool test_23() {
             && beforePause == 5;
 }
 
+// test transition 5-8b in host FSM
 bool test_24() {
     currentState = PLAYING;
     clearLog();
@@ -422,6 +436,7 @@ bool test_24() {
             && beforePause == 5;
 }
 
+// test transition 5-6a in host FSM
 bool test_25() {
     currentState = PLAYING;
     clearLog();
@@ -440,7 +455,7 @@ bool test_25() {
             && pointWinner == 0;
 }
 
-
+// test transition 5-6b in host FSM
 bool test_26() {
     currentState = PLAYING;
     clearLog();
@@ -459,6 +474,7 @@ bool test_26() {
             && pointWinner == 0;
 }
 
+// test transition 5-5 in host FSM
 bool test_27() {
     currentState = PLAYING;
     clearLog();
@@ -479,6 +495,7 @@ bool test_27() {
             && drawFull == false;
 }
 
+// test transition 5-8 in host FSM
 bool test_28() {
     currentState = PLAYING;
     clearLog();
@@ -499,6 +516,7 @@ bool test_28() {
             && beforePause == 5;
 }
 
+// test transition 8-9 in host FSM
 bool test_29() {
     currentState = PAUSED;
     clearLog();
@@ -515,6 +533,7 @@ bool test_29() {
             && beforeReconnect == 8;
 }
 
+// test transition 8-5 in host FSM
 bool test_30() {
     currentState = PAUSED;
     clearLog();
@@ -532,6 +551,7 @@ bool test_30() {
             && drawFull == true;
 }
 
+// test transition 8-4 in host FSM
 bool test_31() {
     currentState = PAUSED;
     clearLog();
@@ -551,6 +571,7 @@ bool test_31() {
             && serveTimer == 9000;
 }
 
+// test transition 8-8a in host FSM
 bool test_32() {
     currentState = PAUSED;
     clearLog();
@@ -564,6 +585,7 @@ bool test_32() {
             && beforePause == 5;
 }
 
+// test transition 8-8b in host FSM
 bool test_33() {
     currentState = PAUSED;
     clearLog();
@@ -577,6 +599,7 @@ bool test_33() {
             && beforePause == -1;
 }
 
+// test transition 9-8 in host FSM
 bool test_34() {
     currentState = RECONNECTING;
     clearLog();
@@ -591,7 +614,7 @@ bool test_34() {
 }
 
 
-
+// test transition 9-5 in host FSM
 bool test_35() {
     currentState = RECONNECTING;
     clearLog();
@@ -607,6 +630,7 @@ bool test_35() {
             && beforeReconnect == 5;
 }
 
+// test transition 9-1 in host FSM
 bool test_36() {
     currentState = RECONNECTING;
     clearLog();
@@ -627,6 +651,7 @@ bool test_36() {
             && beforeReconnect == 4;
 }
 
+// test transition 9-9 in host FSM
 bool test_37() {
     currentState = RECONNECTING;
     clearLog();
@@ -647,6 +672,7 @@ bool test_37() {
             && beforeReconnect == 5;
 }
 
+// test transition 9-9 in host FSM
 bool test_38() {
     currentState = RECONNECTING;
     clearLog();
@@ -663,7 +689,7 @@ bool test_38() {
             && drawFull == true;
 }
 
-
+// test transition 9-5 in host FSM
 bool test_39() {
     clearLog();
     currentState = RECONNECTING;
@@ -681,7 +707,7 @@ bool test_39() {
             && drawFull == true;
 }
 
-
+// test transition 6-a in host FSM
 bool test_40() {
     clearLog();
     currentState = SCORE;
@@ -698,6 +724,7 @@ bool test_40() {
             && calledInOrder(expected, 3);
 }
 
+// test transition 6-7b in host FSM
 bool test_41() {
     clearLog();
     currentState = SCORE;
@@ -715,7 +742,7 @@ bool test_41() {
 }
 
 
-
+// test transition 6-4 in host FSM
 bool test_42() {
     clearLog();
     currentState = SCORE;
@@ -734,6 +761,7 @@ bool test_42() {
             && calledInOrder(expected, 3);
 }
 
+// test transition 7-3 in host FSM
 bool test_43() {
     clearLog();
     currentState = GAME_OVER;
@@ -750,6 +778,7 @@ bool test_43() {
          && (lastDrawnSpeedMode == -1);
 }
 
+// test transition 7-7 in host FSM
 bool test_44() {
     clearLog();
     currentState = GAME_OVER;
