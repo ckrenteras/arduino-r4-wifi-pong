@@ -1,6 +1,9 @@
 #include <Arduino.h>
 #include "watchdog.h"
 
+/*
+ * Configures the WDT to reset the CPU when it expires, and enables the WDT to continue running while debugging 
+ */
 void initWDT()
 {
     // configure the WDT to reset the CPU
@@ -15,6 +18,10 @@ void initWDT()
     R_WDT->WDTSR = 0; // clear watchdog status;
 }
 
+/*
+ * Pets the watchdog timer by writing 0x00 and then 0xFF to the WDTRR register. This resets the watchdog timer and prevents it from expiring and resetting the CPU
+ * when the code is operating normally. This function gets called periodically in the main loop to ensure that the watchdog timer does not expire and reset the CPU. 
+ */
 void petWDT()
 {
     R_WDT->WDTRR = 0x00;

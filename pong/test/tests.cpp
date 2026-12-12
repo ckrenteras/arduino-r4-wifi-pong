@@ -4,11 +4,11 @@
 
 HostInputs in{
     true,
-    true, // doesnt matter
-    true, // doesnt matter
-    true, //doesnt matter
-    0, //doesnt matter
-    0 //doesnt matter
+    true,
+    true,
+    true,
+    0, 
+    0 
 };
 
 bool test_0() {
@@ -747,17 +747,4 @@ bool test_44() {
     return currentState == GAME_OVER && (score1 == 7)
             && (score2 == 3)
             && callCount == 0;
-}
-
-bool test_all() {
-    return test_0()  && test_1() && test_2() && test_3() && test_4() 
-        && test_5() && test_6() && test_7() && test_8()  && test_9() 
-        && test_10() && test_11() && test_12() && test_13() && test_14() 
-        && test_15() && test_16() && test_17() && test_18() && test_19() 
-        && test_20() && test_21()  && test_22() && test_23() && test_24() 
-        && test_25() && test_26() && test_27() && test_28() && test_29() 
-        && test_30() && test_31() && test_32() && test_33() && test_34()
-        && test_35()  && test_36()  && test_37()  && test_38()  && test_39()
-        && test_40()  && test_41()  && test_42()  && test_43()  && test_44();
-
 }

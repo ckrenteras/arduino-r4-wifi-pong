@@ -8,7 +8,7 @@
 
 constexpr int CHIP_SELECT = 10;
 constexpr int RST = 9;
-constexpr int COMMAND = 8; // what does this one do?
+constexpr int COMMAND = 8; 
 
 void initDisplay();
 void drawModeSelect();

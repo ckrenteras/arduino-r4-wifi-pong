@@ -20,6 +20,9 @@ static float serveDir = 1.0f;
 
 volatile int paddleHitCount = 0; // for sound
 
+// Set scores to 0 and randomize first serve direction using clock
+// Call to prep serve (defined below)
+// Called on each new game
 void resetGame()
 {
 #ifdef TESTING
@@ -31,12 +34,12 @@ void resetGame()
     prepServe();
 }
 
+// Reset ball position, game speed, ball velocity, point winnter, and rally count variables
 void prepServe()
 {
 #ifdef TESTING
     logCall(C_PREP_SERVE);
 #endif
-    // are these the middle of the screen? is (0,0) the top-left corner?
     ballX = SCREEN_WIDTH / 2 - BALL_SIZE / 2;
     ballY = SCREEN_HEIGHT / 2 - BALL_SIZE / 2;
     currentSpeed = START_SPEED[speedMode];
@@ -50,21 +53,19 @@ void prepServe()
 
 // xDir is -1.0 or 1.0
 // inline so that we eliminate function call overhead
+//  Helper function to help determine new ball velocity upon collisions
+// updates rallyCount and currentSpeed variables
 static inline void processPaddleHit(float hitPaddleY, float xDir)
 {
-    // playSound(SOUND_PADDLE);
     ++paddleHitCount;
     ++rallyCount;
-    // confirm 7.0 pixels per 5ms is the velocity limit?
     if (((rallyCount & 0b111) == 0b101) && currentSpeed < 7.0f)
     {
-        // good increment?
         currentSpeed += 0.1f;
         currentMaxY += 0.08f; // always 4/5ths of currentSpeed
     }
 
     // relative hit position ranges from -1 at the top edge to 1 at the bottom edge
-    // must these be floats? is that slow?
     float paddleCenter = hitPaddleY + PADDLE_HEIGHT / 2.0f;
     float ballCenter = ballY + BALL_SIZE / 2.0f;
     float relativeHit = (ballCenter - paddleCenter) / (PADDLE_HEIGHT / 2.0f);
@@ -98,6 +99,8 @@ static inline void processPaddleHit(float hitPaddleY, float xDir)
     ballXVelocity = xDir * sqrtf((currentSpeed * currentSpeed) - (ballYVelocity * ballYVelocity));
 }
 
+// Check current ball height to see if ball has collided with a wall,
+// paddle, or if it has passed a paddle (end of point)
 static void checkCollisions()
 {
     // clientSound = SOUND_NONE;
@@ -150,6 +153,8 @@ static void checkCollisions()
 }
 
 // triggered arbitrarily often by an ISR; it is fine that this hijacks game loop execution since it takes negligible time to execute
+// Updates canonical position of ball according to in-game physics
+// Maps potentiometer adc values to paddle height on display
 void updatePhysics(timer_callback_args_t *arg)
 {
     p1Analog = analogRead(P1_POT_PIN);
@@ -160,7 +165,6 @@ void updatePhysics(timer_callback_args_t *arg)
 
     if (((currentState == PLAYING) || (currentState == SERVE)) && pointWinner == 0)
     {
-        // TODO: add some "weight" to the paddle so you can't just put it wherever you want?
         paddle1Y = map(p1Analog, 0, 4095, SCREEN_HEIGHT - PADDLE_HEIGHT, 0);
         if (!inWiFiMode)
         {

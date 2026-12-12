@@ -18,7 +18,6 @@
 
 
 constexpr int START_BTN = 2;
-// constexpr int PAUSE_BTN = 3;
 constexpr int AUDIO_PIN = A0;
 // pins 11 and 13 are reserved for the display!
 
@@ -48,7 +47,7 @@ int lastDrawnSpeedMode = -1; // -1 = never, 0 = slow, 1 = medium, 2 = fast
 bool hostWon = 0;
 bool drawFull = true;
 
-int win = 7; // TODO: let user change this
+int win = 7;
 
 // DIAGNOSTICS
 unsigned long fpsWindowStart = 0;
@@ -62,6 +61,9 @@ unsigned long maxFrameMs = 0;
 int beforeReconnect = -1;
 int beforePause = -1;
 
+// send host game state information to client so client can build display locally
+// (this reduces latency compared to sending full frame)
+// input paddleHitThisFrames is an indicator to client that  sound should be played
 static void broadcastIfConnected(bool paddleHitThisFrame)
 {
   if (!inWiFiMode || currentState == WAIT_CONNECT || currentState == RECONNECTING || !isClientConnected())
@@ -118,6 +120,9 @@ void setup()
 }
 #endif
 
+// Wrapped function to run a single fsm transition
+// in struct defined in host.h contains startJustPressed, clientPauseJustPressed
+// gotClientPacket, clientTimedOut, p1Analog, and clock (stand in for millis)
 void updateSM(HostInputs in)
 {
   switch (currentState)
@@ -130,13 +135,10 @@ void updateSM(HostInputs in)
     beforePause = -1;
     lastDrawnWiFiMode = -1;
     lastDrawnSpeedMode = -1;
-    // clientSound = SOUND_NONE;
     currentState = MODE_SELECT;
     break;
 
   case MODE_SELECT: // S1
-    // Serial.println(p1Analog);
-    // state logic
     if (in.p1Analog > 2100)
     {
       inWiFiMode = false;
@@ -187,7 +189,6 @@ void updateSM(HostInputs in)
     {
       clearScreen();
       drawModeSelect();
-      // indicate to user that connection failed?
       currentState = MODE_SELECT;
       break;
     }
@@ -214,7 +215,6 @@ void updateSM(HostInputs in)
 
   case MENU: // S3
     // state logic
-    // 1365 = 4095 / 3
     if (in.p1Analog < 1365)
     {
       speedMode = 2;
@@ -242,8 +242,6 @@ void updateSM(HostInputs in)
       drawScore(score1, score2);
       drawServe(paddle1Y, paddle2Y);
       prepServe();
-      // startButtonReleased = false;
-      // no need to debounce, we're leaving this state
       serveTimer = in.clock;
       currentState = SERVE;
       break;
@@ -349,7 +347,6 @@ void updateSM(HostInputs in)
         clearScreen();
         drawFull = true;
         drawPlaying(score1, score2, paddle1Y, paddle2Y, ballX, ballY, drawFull);
-        // pauseButtonReleased = false;
         currentState = PLAYING;
         break;
       }
@@ -396,7 +393,6 @@ void updateSM(HostInputs in)
       }
     }
     // let the host kill the game
-    // TODO: trigger this on a timeout?
     else if (in.startJustPressed) // t9-1
     {
       clearScreen();
@@ -426,7 +422,6 @@ void updateSM(HostInputs in)
       clearScreen();
       drawText("You lose :(");
       playSound(SOUND_LOSE);
-      // clientSound = SOUND_WIN;
       hostWon = 0;
       currentState = GAME_OVER;
       break;
@@ -443,11 +438,9 @@ void updateSM(HostInputs in)
     break;
 
   case GAME_OVER: // S7
-    // clientSound = SOUND_NONE;
     if (in.startJustPressed) // 7-3
     {
       clearScreen();
-      // startButtonReleased = false;
       drawMenu();
       resetGame();
       lastDrawnSpeedMode = -1;
@@ -464,12 +457,10 @@ void loop()
   // gate the game loop to 30 FPS
   if (millis() - lastDrawnFrame >= FRAME_DELAY)
   {
-    // change later if removing diagnostics
     unsigned long frameStart = millis();
     lastDrawnFrame = frameStart;
 
     bool currentStartState = digitalRead(START_BTN);
-    // bool currentPauseState = digitalRead(PAUSE_BTN);
 
     bool startJustPressed = (lastStartState == HIGH && currentStartState == LOW);
     // bool pauseJustPressed = (lastPauseState == HIGH && currentPauseState == LOW);
@@ -575,6 +566,8 @@ void loop()
   petWDT();
 }
 #else
+// if testing run all tests
+// prints for failed tests
 #define RUN(t) do { bool ok = t(); Serial.print(#t); Serial.println(ok ? ": PASS" : ": FAIL"); allOk &= ok; } while (0)
 void setup()
 {

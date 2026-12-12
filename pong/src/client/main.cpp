@@ -40,6 +40,7 @@ enum ClientState : uint8_t
 volatile ClientState currentState = C_INIT;
 volatile int paddleY = 0;
 
+// Send packet to host with player 2 input data
 static void broadcastIfConnected()
 {
     if (!clientNetworkStarted)
@@ -160,7 +161,7 @@ void loop()
                     break;
                 case SERVE:
                     drawScore(hostPkt.score1, hostPkt.score2);
-                    drawServe(hostPkt.paddle1Y, hostPkt.paddle2Y); // maybe draw paddle locally
+                    drawServe(hostPkt.paddle1Y, hostPkt.paddle2Y); 
                     break;
                 case PLAYING:
                     drawPlaying(hostPkt.score1, hostPkt.score2, hostPkt.paddle1Y, hostPkt.paddle2Y, hostPkt.ballX, hostPkt.ballY, hostPkt.drawFull); // maybe draw paddle locally
@@ -191,49 +192,8 @@ void loop()
                 lastGameState = hostPkt.state;
             }
         }
-        // unsigned long tDrawEnd = millis();
-        // unsigned long tSendStart = millis();
+
         broadcastIfConnected();
-        // unsigned long tSendEnd = millis();
-
-        // unsigned long frameMs = tSendEnd - frameStart;
-        // totalPollMs += (tPollEnd - tPollStart);
-        // totalDrawMs += (tDrawEnd - tDrawStart);
-        // totalSendMs += (tSendEnd - tSendStart);
-        // if (frameMs > maxFrameMs)
-        // {
-        //     maxFrameMs = frameMs;
-        // }
-        // ++frameCount;
-
-        // // Report once per second
-        // if (fpsWindowStart == 0)
-        // {
-        //     fpsWindowStart = frameStart;
-        // }
-        // unsigned long windowElapsed = tSendEnd - fpsWindowStart;
-        // if (windowElapsed >= 1000)
-        // {
-        //     float fps = (frameCount * 1000.0f) / windowElapsed;
-        //     Serial.print("FPS: ");
-        //     Serial.print(fps, 1);
-        //     Serial.print(" | avg(ms) poll=");
-        //     Serial.print(totalPollMs / frameCount);
-        //     Serial.print(" draw=");
-        //     Serial.print(totalDrawMs / frameCount);
-        //     Serial.print(" send=");
-        //     Serial.print(totalSendMs / frameCount);
-        //     Serial.print(" | maxFrame=");
-        //     Serial.print(maxFrameMs);
-        //     Serial.println(" ms");
-
-        //     fpsWindowStart = tSendEnd;
-        //     frameCount = 0;
-        //     totalPollMs = 0;
-        //     totalDrawMs = 0;
-        //     totalSendMs = 0;
-        //     maxFrameMs = 0;
-        // }
     }
     petWDT();
 }

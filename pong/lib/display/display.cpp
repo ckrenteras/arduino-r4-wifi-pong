@@ -8,16 +8,17 @@ static int lastDrawnPaddle2Y;
 static int lastDrawnBallX;
 static int lastDrawnBallY;
 
-
+// Loads starting, blank screen, immediately transitions to game_mode in FSM
 void initDisplay()
 {
-    screen.initR(INITR_GREENTAB); // is this right?
+    screen.initR(INITR_GREENTAB); 
     screen.invertDisplay(false);
     screen.setRotation(1); // landscape mode
     screen.setSPISpeed(8000000);
     screen.fillScreen(ST77XX_BLACK);
 }
 
+// Draw host side opening screen, prompting button press to start game
 void drawModeSelect()
 {
     screen.fillScreen(ST77XX_BLACK);
@@ -31,6 +32,7 @@ void drawModeSelect()
     screen.print("Press START");
 }
 
+// Highlight the gamemode the user is hovering over based on potentiometer adc value
 void drawSelectedMode(bool inWiFiMode)
 {
     screen.setTextSize(1);
@@ -45,9 +47,10 @@ void drawSelectedMode(bool inWiFiMode)
     screen.print("WIFI  (1P)");
 }
 
+// Display for MENU state 
 void drawMenu()
 {
-    // refactor copied code later
+    
     screen.setTextSize(2);
     screen.setTextColor(ST77XX_WHITE);
     screen.setCursor(56, 15);
@@ -58,6 +61,7 @@ void drawMenu()
     screen.print("Press START");
 }
 
+// On blank screen draw selectable speed modes that change color based on cursor placement
 void drawSelectedSpeed(int speedMode)
 {
     screen.setTextSize(1);
@@ -77,6 +81,7 @@ void drawSelectedSpeed(int speedMode)
     screen.print("fast");
 }
 
+// Helper function to draw some specified text (e.g. paused, reconnecting, etc.)
 void drawText(char *text)
 {
     screen.setTextSize(1);
@@ -85,6 +90,9 @@ void drawText(char *text)
     screen.print(text);
 }
 
+// Ball is drawn in the center of the screen at the start of each new point
+// Generate this display
+// Paddle at whatever heiht set by potentiometer
 void drawServe(int paddle1Y, int paddle2Y)
 {
     // draw midline
@@ -106,6 +114,9 @@ void drawServe(int paddle1Y, int paddle2Y)
     lastDrawnPaddle2Y = paddle2Y;
 }
 
+// Takes in current player scores, paddle heights, ball position, and whether or not to redraw full screen
+// Show mid-gameplay display
+// drawFull if coming from reconnecting or paused, otherwise just redraw frame-to-frame differences
 void drawPlaying(int score1, int score2, int paddle1Y, int paddle2Y, int ballX, int ballY, bool full)
 {
     // erase ball and score
@@ -167,6 +178,7 @@ void drawPlaying(int score1, int score2, int paddle1Y, int paddle2Y, int ballX, 
     lastDrawnBallY = ballY;
 }
 
+// Draw running score on the top of the screen
 void drawScore(int score1, int score2)
 {
     screen.fillRect(SCREEN_WIDTH / 2 - 12, 2, 36, 8, ST77XX_BLACK);
@@ -176,12 +188,15 @@ void drawScore(int score1, int score2)
     screen.print(String(score1) + "  " + String(score2));
 }
 
+// Draw a blank screen
 void clearScreen()
 {
     screen.fillScreen(ST77XX_BLACK);
 }
 
 #else
+// stubs for testing, only set off flags that they were called to confirm
+// FSM output correctness
 #include "../../test/call_log.h"
 void initDisplay() {}
 void drawModeSelect() { logCall(C_DRAW_MODE_SELECT); }

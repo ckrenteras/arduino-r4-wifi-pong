@@ -48,4 +48,3 @@ bool test_3();
 bool test_2();
 bool test_1();
 bool test_0();
-bool test_all();

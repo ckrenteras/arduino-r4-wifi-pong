@@ -12,8 +12,8 @@ struct Tone
 };
 
 static const Tone TONES[SOUND_COUNT] = {
-    {0, 0},     // SOUND_NONE
-    {400, 40},  // SOUND_PADDLE: short, medium blip
+    {0, 0}, // SOUND_NONE
+    {400, 40}, // SOUND_PADDLE: short, medium blip
     {660, 500}, // SOUND_WIN: higher, longer
     {220, 500}, // SOUND_LOSE: lower, longer
 };
@@ -25,8 +25,8 @@ static const Tone TONES[SOUND_COUNT] = {
 void startGPTcount(R_GPT0_Type *r_gpt, unsigned int ticks)
 {
     GPT_OFF(r_gpt);
-    // TODO step 1: configure count (foundation Q5.2)
-    r_gpt->GTCNT = 0; // necessary?
+    // configure count
+    r_gpt->GTCNT = 0;
     r_gpt->GTPR = ticks;
     GPT_START(r_gpt);
 }
@@ -61,7 +61,7 @@ void configureMCUInterrupt(unsigned int cpu_int_id, unsigned int IELS_bits, void
 {
     R_ICU->IELSR[cpu_int_id] = IELS_bits << R_ICU_IELSR_IELS_Pos;
     NVIC_SetVector((IRQn_Type)cpu_int_id, (uint32_t)isr); // set vector entry to our handler
-    NVIC_SetPriority((IRQn_Type)cpu_int_id, 14);          // Priority lower than Serial (12)
+    NVIC_SetPriority((IRQn_Type)cpu_int_id, 14); // Priority lower than Serial (12)
     NVIC_EnableIRQ((IRQn_Type)cpu_int_id);
 }
 
@@ -143,6 +143,8 @@ void stopSound()
 
 #else
 #include "../../test/call_log.h"
+// Function stubs for testing cases
+// Only playSound is called in FSM no other functions here need to trigger flags
 void initSound() {}
 void playSound(SoundType s) { logCall(C_PLAY_SOUND); }
 void stopSound() {}

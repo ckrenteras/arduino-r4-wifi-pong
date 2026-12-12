@@ -9,12 +9,20 @@ static uint16_t hostPort = 0;
 static uint16_t lastHostSeq = 0;
 static unsigned long lastPacketMs = 0;
 
+/*
+ * Given an SSID and password, attempts to join the associated, existing access point.
+ * Returns true if the connection is successful, false otherwise. 
+ */
 static bool joinAccessPoint(const char *ssid, const char *password)
 {
     int status = WiFi.begin(ssid, password);
     return status == WL_CONNECTED;
 }
 
+/*
+ * Given an SSID and password, attempts to join the associated, existing access point and open a UDP port for communication.
+ * Returns true if the connection is successful and the UDP port is opened, false otherwise.
+ */
 bool startClientNetwork(const char *ssid, const char *password, WiFiUDP &udp, uint16_t port)
 {
     bool accessPointJoined = false;
@@ -58,15 +66,22 @@ bool startClientNetwork(const char *ssid, const char *password, WiFiUDP &udp, ui
     return false;
 }
 
+/*
+ * Stops the client network by closing the UDP port and turning off the WiFi module. Resets the host connection state. 
+ */
 void stopClientNetwork(WiFiUDP &udp)
 {
-    udp.stop(); // close socket, flush unread packets
-    WiFi.end(); // turn off the network, reset radio
+    udp.stop(); // close socket and flush unread packets
+    WiFi.end(); // turn off the network and reset radio
     hostConnected = false;
     lastHostSeq = 0;
     lastPacketMs = 0;
 }
 
+/*
+ * Polls the UDP port for incoming host packets and returns true if a valid packet is received, false otherwise. 
+ * Stores the valid packet in outPkt and updates the host connection state. 
+ */
 bool pollHostPacket(WiFiUDP &udp, HostPacket &outPkt, bool acceptAnySeq)
 {
     HostPacket temp;
@@ -106,6 +121,10 @@ bool pollHostPacket(WiFiUDP &udp, HostPacket &outPkt, bool acceptAnySeq)
     return gotValid;
 }
 
+/*
+ * Sends a ClientPacket to the host over the established UDP connection. 
+ * Returns true if the packet is successfully sent, false otehrwise. 
+ */
 bool sendClientData(WiFiUDP &udp, const ClientPacket &pkt)
 {
     if (!udp.beginPacket(HOST_IP_STR, UDP_PORT))
@@ -117,11 +136,13 @@ bool sendClientData(WiFiUDP &udp, const ClientPacket &pkt)
     return udp.endPacket() == 1;
 }
 
+// returns true if the client is connected to the host and false otherwise
 bool isHostConnected()
 {
     return hostConnected;
 }
 
+// returns true if the client has not received a packet from the host within the timeout period and false otherwise. 
 bool isHostTimedOut()
 {
     return hostConnected && (millis() - lastPacketMs >= NET_TIMEOUT_MS);
