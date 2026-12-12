@@ -11,6 +11,7 @@ struct Tone
     uint16_t durationMs;
 };
 
+// Table of Tone structs with frequency and duration for each sound type 
 static const Tone TONES[SOUND_COUNT] = {
     {0, 0}, // SOUND_NONE
     {400, 40}, // SOUND_PADDLE: short, medium blip
@@ -31,6 +32,9 @@ void startGPTcount(R_GPT0_Type *r_gpt, unsigned int ticks)
     GPT_START(r_gpt);
 }
 
+/*
+ * starts the GPT count for a given tone
+ */
 static void startTone(int freq)
 {
     startGPTcount(R_GPT2, CLOCKFREQ / (2 * freq));
@@ -95,6 +99,10 @@ void pinISR()
     clearIRQ(PIN_INT);
 }
 
+
+/*
+ * Initializes GPT2 and GPT3 for sound output, and configures the speaker pin as an output
+ */
 void initSound()
 {
     R_MSTP->MSTPCRD_b.MSTPD6 = 0;
@@ -111,6 +119,10 @@ void initSound()
     R_PFS->PORT[OUT_PORT].PIN[OUT_PIN].PmnPFS_b.PDR = 1;
 }
 
+/*
+ * Takes in the SoundType from our enum and plays the corresponding frequency and duration associated with that sound by 
+ * starting GPT2 and GPT3. If SOUND_NONE is passed in, or an invalid SoundType, does nothing. 
+ */
 void playSound(SoundType s)
 {
     if (s == SOUND_NONE || s >= SOUND_COUNT)
@@ -130,6 +142,9 @@ void playSound(SoundType s)
     startGPTcount(R_GPT3, GPT3_Hz * t.durationMs / 1000);
 }
 
+/*
+ * Stops any currently playing sound by turning off GPT2 and GPT3, clearing the interrupts, and setting the speaker pin low
+ */
 void stopSound()
 {
     // turn GPT off
