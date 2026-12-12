@@ -12,7 +12,7 @@ extern int  callCount;
 inline void logCall(Call c) { if (callCount < CALL_LOG_SIZE) callLog[callCount++] = c; }
 inline void clearLog() { callCount = 0; }
 bool called(Call c); // anywhere in the log
-bool calledInOrder(const Call* seq, int n);  // exact sequence, if order matters
+bool calledInOrder(const Call* seq, int n); 
 
 // knobs the tests set to control what the fake WiFi functions return
 extern bool fakeStartHostResult;
