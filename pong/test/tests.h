@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
-#include "../src/host/physics.h" 
-#include "../src/host/host.h" 
+#include "../src/host/physics.h"
+#include "../src/host/host.h"
 
 bool test_44();
 bool test_43();
@@ -48,3 +48,6 @@ bool test_3();
 bool test_2();
 bool test_1();
 bool test_0();
+bool test_sequence_1();
+bool test_sequence_2();
+bool test_sequence_3();

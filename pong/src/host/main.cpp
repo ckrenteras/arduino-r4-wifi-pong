@@ -16,7 +16,6 @@
 #include "tests.h"
 #endif
 
-
 constexpr int START_BTN = 2;
 constexpr int AUDIO_PIN = A0;
 // pins 11 and 13 are reserved for the display!
@@ -145,6 +144,7 @@ void updateSM(HostInputs in)
     }
     else if (in.p1Analog < 2000)
     {
+      // Serial.println("here!");
       inWiFiMode = true;
     }
     // transitions out of state
@@ -309,11 +309,13 @@ void updateSM(HostInputs in)
     }
 
     else if (pointWinner != 0)
-    { 
-      if (pointWinner == 1) { // t5-6a
+    {
+      if (pointWinner == 1)
+      { // t5-6a
         ++score1;
       }
-      else { // t5-6b
+      else
+      { // t5-6b
         ++score2;
       }
       pointWinner = 0;
@@ -566,26 +568,70 @@ void loop()
   petWDT();
 }
 #else
-// if testing run all tests
-// prints for failed tests
-#define RUN(t) do { bool ok = t(); Serial.print(#t); Serial.println(ok ? ": PASS" : ": FAIL"); allOk &= ok; } while (0)
+// Run each test and print its result.
+#define RUN(t)                                \
+  do                                          \
+  {                                           \
+    bool ok = t();                            \
+    Serial.print(#t);                         \
+    Serial.println(ok ? ": PASS" : ": FAIL"); \
+    allOk &= ok;                              \
+  } while (0)
 void setup()
 {
   Serial.begin(115200);
-  while (!Serial) {}
+  while (!Serial)
+  {
+  }
   bool allOk = true;
-  RUN(test_0); RUN(test_1); RUN(test_2);  RUN(test_3); 
-  RUN(test_4); RUN(test_5); RUN(test_6);  RUN(test_7); 
-  RUN(test_8); RUN(test_9); RUN(test_10);  RUN(test_11); 
-  RUN(test_12); RUN(test_13); RUN(test_14);  RUN(test_15); 
-  RUN(test_16); RUN(test_17); RUN(test_18);  RUN(test_19); 
-  RUN(test_20); RUN(test_21); RUN(test_22);  RUN(test_23); 
-  RUN(test_24); RUN(test_25); RUN(test_26);  RUN(test_27); 
-  RUN(test_28); RUN(test_29); RUN(test_30);  RUN(test_31); 
-  RUN(test_32); RUN(test_33); RUN(test_34);  RUN(test_35); 
-  RUN(test_36); RUN(test_37); RUN(test_38);  RUN(test_39); 
-  RUN(test_40); RUN(test_41); RUN(test_42);  RUN(test_43); 
+  RUN(test_0);
+  RUN(test_1);
+  RUN(test_2);
+  RUN(test_3);
+  RUN(test_4);
+  RUN(test_5);
+  RUN(test_6);
+  RUN(test_7);
+  RUN(test_8);
+  RUN(test_9);
+  RUN(test_10);
+  RUN(test_11);
+  RUN(test_12);
+  RUN(test_13);
+  RUN(test_14);
+  RUN(test_15);
+  RUN(test_16);
+  RUN(test_17);
+  RUN(test_18);
+  RUN(test_19);
+  RUN(test_20);
+  RUN(test_21);
+  RUN(test_22);
+  RUN(test_23);
+  RUN(test_24);
+  RUN(test_25);
+  RUN(test_26);
+  RUN(test_27);
+  RUN(test_28);
+  RUN(test_29);
+  RUN(test_30);
+  RUN(test_31);
+  RUN(test_32);
+  RUN(test_33);
+  RUN(test_34);
+  RUN(test_35);
+  RUN(test_36);
+  RUN(test_37);
+  RUN(test_38);
+  RUN(test_39);
+  RUN(test_40);
+  RUN(test_41);
+  RUN(test_42);
+  RUN(test_43);
   RUN(test_44);
+  RUN(test_sequence_1);
+  RUN(test_sequence_2);
+  RUN(test_sequence_3);
   Serial.println(allOk ? "ALL PASSED" : "SOME FAILED");
 }
 void loop() {}
