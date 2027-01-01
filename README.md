@@ -4,7 +4,7 @@ Two-player Pong on a pair of Arduino UNO R4 WiFi boards. Each player has their o
 
 One board (the **host**) creates the network and runs the game. The other (the **client**) sends its player's input and draws the same match on its own screen. There is also a local mode, where both players share the host board.
 
-Built as a team project for CSCI 1600 at Brown University by Annika Baking, Jacqueline Casale, Constantine Krenteras, and Jacob Matten. This is my copy of our team repository, with the original commit history. The [project report](pong/report/Project_Report.pdf) has the full requirements, diagrams, and transition table.
+Built as a team project for CSCI 1600 at Brown University by Annika Baking, Jacqueline Casale, Constantine Krenteras, and Jacob Matten. This is my copy of our team repository, with the original commit history. The [project report](pong/docs/report/Project_Report.pdf) has the full requirements, diagrams, and transition table.
 
 ## Features
 
@@ -28,6 +28,16 @@ Built as a team project for CSCI 1600 at Brown University by Annika Baking, Jacq
 
 The host handles the control of shared game information. A 200 Hz timer interrupt updates the ball and paddles, while the main loop runs at about 30 FPS to read input, step the state machine, draw, and send an update to the client.
 
+<p align="center">
+  <img src="pong/docs/media/architecture_diagram.png" width="720" alt="Architecture diagram. Each controller reads a potentiometer and a button. The host and client controllers exchange game state and client input through the WiFi module, and both use the display and sound modules. Only the host connects to the physics module.">
+  <br>
+  <em>System architecture in WiFi mode. Arrows show the data passed between modules.</em>
+</p>
+
+- **Host only:** the physics module handles ball movement, collisions, and ball speed. The client reads only its own paddle position, sends it to the host, and gets everything else back.
+- **Shared code:** the display and sound modules appear once in the diagram, but each board runs its own copy to drive its own screen and speaker.
+- **Local mode:** the client and WiFi module are not used. Both potentiometers connect to the host, and its button is shared.
+
 | Packet | Direction | Size | Contents |
 | --- | --- | --- | --- |
 | `ClientPacket` | client to host | 4 bytes | sequence number, paddle position, button |
@@ -42,46 +52,34 @@ UDP can drop or reorder packets, so each one carries a sequence number. The rece
 
 ### Host state machine
 
-```mermaid
-stateDiagram-v2
-    [*] --> MODE_SELECT
-    MODE_SELECT --> WAIT_CONNECT: button, WiFi mode
-    MODE_SELECT --> MENU: button, local mode
-    WAIT_CONNECT --> MENU: client packet received
-    WAIT_CONNECT --> MODE_SELECT: button, or network failed
-    MENU --> WAIT_CONNECT: client timed out
-    MENU --> SERVE: button
+<p align="center">
+  <img src="pong/docs/media/host_fsm.png" alt="Host state machine with ten numbered states, from 0 INIT to 9 RECONNECTING. The table below lists every state and its transitions.">
+  <br>
+  <em>Host state machine. Self-transitions are drawn only when they produce an output, such as redrawing the screen.</em>
+</p>
 
-    state "Match in progress" as Match {
-        SERVE --> PLAYING: 2 seconds
-        SERVE --> PAUSED: either button
-        PLAYING --> PAUSED: either button
-        PAUSED --> SERVE: resume serve
-        PAUSED --> PLAYING: resume play
-    }
+The host's state machine controls the flow of the game, while the physics module handles the ball and paddles. Each state is left as follows:
 
-    PLAYING --> SCORE: ball out
-    SCORE --> SERVE: nobody at 7
-    SCORE --> GAME_OVER: a player has 7
-    GAME_OVER --> MENU: button
-    Match --> RECONNECTING: client timed out
-    RECONNECTING --> Match: client packet, resume previous state
-    RECONNECTING --> MODE_SELECT: host button
-```
+| State | Next state |
+| --- | --- |
+| 0: `INIT` | `MODE_SELECT` immediately |
+| 1: `MODE_SELECT` | `WAIT_CONNECT` (WiFi) or `MENU` (local) on the host's button |
+| 2: `WAIT_CONNECT` | `MENU` when a client packet arrives<br>`MODE_SELECT` on the host's button, or if the network fails to start |
+| 3: `MENU` | `SERVE` on the host's button<br>`WAIT_CONNECT` if the client times out |
+| 4: `SERVE` | `PLAYING` after 2 seconds<br>`PAUSED` on either button<br>`RECONNECTING` if the client times out |
+| 5: `PLAYING` | `SCORE` when a point ends<br>`PAUSED` on either button<br>`RECONNECTING` if the client times out |
+| 6: `SCORE` | `GAME_OVER` if a player has 7 points, otherwise `SERVE` |
+| 7: `GAME_OVER` | `MENU` on the host's button |
+| 8: `PAUSED` | `SERVE` or `PLAYING`, whichever was paused, on either button<br>`RECONNECTING` if the client times out |
+| 9: `RECONNECTING` | `SERVE`, `PLAYING`, or `PAUSED`, whichever was interrupted, when a client packet arrives<br>`MODE_SELECT` on the host's button |
 
-### Client state machine
+Reading the diagram:
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> C_MENU
-    C_MENU --> C_CONNECTING: button
-    C_CONNECTING --> C_MENU: could not join network
-    C_CONNECTING --> C_LISTENING: host packet received
-    C_LISTENING --> C_CONNECTING: host timed out
-```
+- **Paired arrows** are separate transitions with different causes or outputs. `WAIT_CONNECT` returns to `MODE_SELECT` either because the network failed or because the host pressed the button, and `SCORE` leads to `GAME_OVER` with either a win or a loss.
+- **Timeouts** apply only in WiFi mode, after 2 seconds without a client packet.
+- **Resuming** works because the host stores which state it was in before a pause or a lost connection.
 
-While listening, the client draws whatever state the host reports.
+Section 5 of the [project report](pong/docs/report/Project_Report.pdf) has the full transition table, with the exact guard, outputs, and variable updates for each arrow.
 
 ## Hardware
 
@@ -173,7 +171,9 @@ pong/
 │   ├── host/           game state machine, physics, and access point
 │   └── client/         client state machine and connection
 ├── test/               host state machine tests
-└── report/             project report and demo slide
+└── docs/
+    ├── media/          diagrams used in this README
+    └── report/         project report and demo slide
 ```
 
 ## License
