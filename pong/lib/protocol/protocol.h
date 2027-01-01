@@ -4,6 +4,7 @@
 static constexpr uint16_t UDP_PORT = 2390;
 static constexpr const char *HOST_IP_STR = "192.168.4.1";
 static constexpr unsigned long NET_TIMEOUT_MS = 2000;
+static constexpr char WIFI_SSID[] = "pong_host";
 
 static constexpr int SCREEN_WIDTH = 160;
 static constexpr int SCREEN_HEIGHT = 128;
